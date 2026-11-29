@@ -10,7 +10,7 @@ namespace OrchidCavalry.Services.Tests
         [Fact]
         public void NewGame_StartsWithOrderOfFire()
         {
-            var faction = Assert.Single(NewGame().Factions);
+            var faction = NewGame().Factions.Single(x => x.Id == FixedFactions.OrderOfFireId);
 
             Assert.Equal("Order of Fire", faction.Name);
             Assert.Equal(4, faction.OrchidCavalryReputation);
@@ -41,7 +41,7 @@ namespace OrchidCavalry.Services.Tests
             var loaded = JsonConvert.DeserializeObject<Game>(JsonConvert.SerializeObject(game, settings), settings)!;
             FatherSamson.JoinIfReady(loaded);
 
-            Assert.Single(loaded.Factions);
+            Assert.Single(loaded.Factions, x => x.Id == FixedFactions.OrderOfFireId);
             Assert.DoesNotContain(loaded.Characters, x => x.Id == FatherSamson.CharacterId);
         }
 
@@ -78,7 +78,7 @@ namespace OrchidCavalry.Services.Tests
             var game = new Game(new Character("Test", "Orchid"));
             if (reputation != null)
             {
-                game.Factions.Single().OrchidCavalryReputation = reputation.Value;
+                game.Factions.Single(x => x.Id == FixedFactions.OrderOfFireId).OrchidCavalryReputation = reputation.Value;
             }
 
             return game;

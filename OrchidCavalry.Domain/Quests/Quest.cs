@@ -1,6 +1,7 @@
 ﻿using OrchidCavalry.Domain.Enumerations;
 using OrchidCavalry.Domain.Services;
 using OrchidCavalry.Domain;
+using OrchidCavalry.Domain.ValueTypes;
 
 namespace OrchidCavalry.Domain.Quests
 {
@@ -116,7 +117,13 @@ namespace OrchidCavalry.Domain.Quests
             {
                 foreach (var characterSlot in this.GetFilledCharacterSlots().OrderBy(x => x.Character?.GetRank()).ToArray())
                 {
-                    var character = characterSlot.Character!;
+                    // The slot may have emptied earlier in this pass (e.g. Abdulahi Sable died attempting a revive)
+                    if (characterSlot.Character == null)
+                    {
+                        continue;
+                    }
+
+                    var character = characterSlot.Character;
 
                     var skills = getSkills();
 
@@ -133,48 +140,7 @@ namespace OrchidCavalry.Domain.Quests
 
                     var result = diceRoller.Roll(highestSkill.Value, highestSkill.IsDebilitated, highestSkill.IsEnhanced);
 
-                    var isFatal = result == DieResult.Catastrophe || result <= DieResult.Fail && character.Skills.All(x => x.IsDebilitated);
-
-                    if (isFatal && character.HasArtifacts())
-                    {
-                        // An artifact is lost instead of the character's life
-                        var artifact = game.LoseRandomArtifact(character)!;
-
-                        if (diceRoller.FlipCoin())
-                        {
-                            returnText.Add($"{character.GetNameAndRank()} lost the {artifact.Name} but survived, and has withdrawn from the quest.");
-                            characterSlot.UnassignCharacter();
-                        }
-                        else
-                        {
-                            returnText.Add($"{character.GetNameAndRank()} lost the {artifact.Name} but survived, and fights on.");
-                        }
-                    }
-                    else if (isFatal)
-                    {
-                        game.KillCharacter(character);
-
-                        returnText.Add($"{character.GetNameAndRank()} has been killed in action.");
-                        characterSlot.UnassignCharacter();
-                    }
-                    else
-                    {
-                        if (result == DieResult.Fail)
-                        {
-                            character.UpdateCharacterSkillValue(highestSkill.Skill, 1);
-                            character.DebilitateRandomCharacterSkill();
-                        }
-
-                        if (result <= DieResult.MinorSuccess)
-                        {
-                            character.DebilitateRandomCharacterSkill();
-                        }
-
-                        if (result == DieResult.PerfectSuccess)
-                        {
-                            character.EnhanceRandomCharacterSkill();
-                        }
-                    }
+                    this.ApplyRollConsequences(game, diceRoller, returnText, characterSlot, highestSkill, result);
 
                     if (result >= DieResult.MinorSuccess)
                     {
@@ -184,6 +150,108 @@ namespace OrchidCavalry.Domain.Quests
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Whether Abdulahi Sable has used up his revive on this quest
+        /// </summary>
+        public bool HasAbdulahiSableRevived { get; set; } = false;
+
+        /// <summary>
+        /// Applies death, artifact loss, debilitation and enhancement for a character's roll
+        /// </summary>
+        private void ApplyRollConsequences(Game game, IDiceRoller diceRoller, List<string> returnText, QuestCharacterSlot characterSlot, CharacterSkill rolledSkill, DieResult result)
+        {
+            var character = characterSlot.Character!;
+
+            var isFatal = result == DieResult.Catastrophe || result <= DieResult.Fail && character.Skills.All(x => x.IsDebilitated);
+
+            if (isFatal && character.HasArtifacts())
+            {
+                // An artifact is lost instead of the character's life
+                var artifact = game.LoseRandomArtifact(character)!;
+
+                if (diceRoller.FlipCoin())
+                {
+                    returnText.Add($"{character.GetNameAndRank()} lost the {artifact.Name} but survived, and has withdrawn from the quest.");
+                    characterSlot.UnassignCharacter();
+                }
+                else
+                {
+                    returnText.Add($"{character.GetNameAndRank()} lost the {artifact.Name} but survived, and fights on.");
+                }
+            }
+            else if (isFatal)
+            {
+                returnText.Add($"{character.GetNameAndRank()} has been killed in action.");
+
+                if (!this.TryAbdulahiSableRevive(game, diceRoller, returnText, character))
+                {
+                    game.KillCharacter(character);
+                    characterSlot.UnassignCharacter();
+                }
+            }
+            else
+            {
+                if (result == DieResult.Fail)
+                {
+                    character.UpdateCharacterSkillValue(rolledSkill.Skill, 1);
+                    character.DebilitateRandomCharacterSkill();
+                }
+
+                if (result <= DieResult.MinorSuccess)
+                {
+                    character.DebilitateRandomCharacterSkill();
+                }
+
+                if (result == DieResult.PerfectSuccess)
+                {
+                    character.EnhanceRandomCharacterSkill();
+                }
+            }
+        }
+
+        /// <summary>
+        /// If Abdulahi Sable is on this quest and has not used up his revive, he rolls Aura to revive a fallen companion (never himself).
+        /// Minor Success or better revives them, who fight on as they were, and uses up the revive; a Catastrophe uses up the revive; a Fail does not.
+        /// His roll has the same consequences for him as a quest roll.
+        /// </summary>
+        /// <returns>Whether the fallen companion was revived</returns>
+        private bool TryAbdulahiSableRevive(Game game, IDiceRoller diceRoller, List<string> returnText, Character fallen)
+        {
+            if (this.HasAbdulahiSableRevived || fallen.Id == AbdulahiSable.CharacterId)
+            {
+                return false;
+            }
+
+            var abdulahiSlot = this.GetFilledCharacterSlots().FirstOrDefault(x => x.Character!.Id == AbdulahiSable.CharacterId);
+            if (abdulahiSlot == null)
+            {
+                return false;
+            }
+
+            var abdulahi = abdulahiSlot.Character!;
+            var aura = abdulahi.UpdateCharacterSkillValue(Skill.Aura, 0);
+
+            var result = diceRoller.Roll(aura.Value, aura.IsDebilitated, aura.IsEnhanced);
+
+            if (result >= DieResult.MinorSuccess || result == DieResult.Catastrophe)
+            {
+                this.HasAbdulahiSableRevived = true;
+            }
+
+            if (result >= DieResult.MinorSuccess)
+            {
+                returnText.Add($"{abdulahi.GetNameAndRank()} revived {fallen.GetNameAndRank()}, who fights on.");
+            }
+            else
+            {
+                returnText.Add($"{abdulahi.GetNameAndRank()} failed to revive {fallen.GetNameAndRank()}.");
+            }
+
+            this.ApplyRollConsequences(game, diceRoller, returnText, abdulahiSlot, aura, result);
+
+            return result >= DieResult.MinorSuccess;
         }
 
         public IEnumerable<QuestCharacterSlot> GetFilledCharacterSlots() => CharacterSlots.Where(x => x.Character != null);

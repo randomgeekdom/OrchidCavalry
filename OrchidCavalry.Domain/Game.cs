@@ -54,6 +54,11 @@ namespace OrchidCavalry.Domain
         public bool HasFatherSamsonJoined { get; set; } = false;
 
         /// <summary>
+        /// Whether Abdulahi Sable has ever joined.  They can only join once per game
+        /// </summary>
+        public bool HasAbdulahiSableJoined { get; set; } = false;
+
+        /// <summary>
         /// Artifacts characters have lost.  They are out in the world and can turn up again
         /// </summary>
         public List<Artifact> LostArtifacts { get; set; } = [];

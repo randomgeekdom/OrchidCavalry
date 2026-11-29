@@ -24,7 +24,7 @@ This document describes only what exists in the code. It does not invent or desc
 - Name, biome, population, and the ID of the ruling faction.
 
 **Factions** (`Faction`)
-- Fixed factions (`FixedFactions`) exist at the start of every new game: the Order of Fire, with 4 reputation and no cities. Father Samson joins once per game when its reputation reaches 26.
+- Fixed factions (`FixedFactions`) exist at the start of every new game: the Order of Fire, with 4 reputation and no cities, and The Necromantic League, with 12 reputation and no cities. Father Samson joins once per game when the Order of Fire's reputation reaches 26; Abdulahi Sable joins once per game when The Necromantic League's reputation reaches 28. Once per quest, Abdulahi rolls Aura to revive a companion (not himself) who dies on a quest he is on: Minor Success or better revives them as they were and they fight on; a Catastrophe uses up the revive; a Fail does not. His revive roll has the same consequences for him as a quest roll.
 - Name and an Orchid Cavalry reputation value.
 
 **Quests** (`Quest` abstract base; `MarauderQuest`, `MonsterQuest`, and unique quests)

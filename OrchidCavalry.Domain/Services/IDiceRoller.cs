@@ -10,5 +10,10 @@ namespace OrchidCavalry.Domain.Services
         /// A 50/50 coin flip
         /// </summary>
         bool FlipCoin();
+
+        /// <summary>
+        /// A random whole number from min to max, inclusive
+        /// </summary>
+        int RollNumber(int min, int max);
     }
 }

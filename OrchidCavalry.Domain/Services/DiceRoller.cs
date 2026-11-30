@@ -9,6 +9,8 @@ namespace OrchidCavalry.Domain.Services
 
         public bool FlipCoin() => random.Next(2) == 0;
 
+        public int RollNumber(int min, int max) => random.Next(min, max + 1);
+
         public DieResult Roll(int modifier, bool isDebilitated = false, bool isEnhanced = false)
         {
             var result = random.Next(1, 21);

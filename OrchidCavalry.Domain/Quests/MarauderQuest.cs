@@ -52,7 +52,8 @@ namespace OrchidCavalry.Domain.Quests
                         newPopulation--;
                     }
 
-                    if (result == DieResult.Catastrophe)
+                    // Marauders can never take over the outpost; there a Catastrophe is treated like a Fail
+                    if (result == DieResult.Catastrophe && !PsychariumOutpost.IsOutpost(city))
                     {
                         returnText.Add($"The band of marauders known as {BandName} have taken control of the city of {CityName}.");
                         game.GetCityByName(CityName).RulingFactionId = game.GetOrAddFactionByName(BandName);
@@ -66,7 +67,11 @@ namespace OrchidCavalry.Domain.Quests
                     }
                 }
 
-                if (newPopulation < 10)
+                if (PsychariumOutpost.IsOutpost(city))
+                {
+                    PsychariumOutpost.ApplyFailStatePopulation(city, newPopulation, BandName, diceRoller, returnText);
+                }
+                else if (newPopulation < 10)
                 {
                     game.RemoveCityByName(this.CityName);
                     returnText.Add($"The {BandName}'s rampage killed most of the people of {CityName}.  Whoever was left escaped and the city is no more.");

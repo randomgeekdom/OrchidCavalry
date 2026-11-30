@@ -62,7 +62,11 @@ namespace OrchidCavalry.Domain.Quests
                     }
                 }
 
-                if (newPopulation < 10)
+                if (PsychariumOutpost.IsOutpost(city))
+                {
+                    PsychariumOutpost.ApplyFailStatePopulation(city, newPopulation, MonsterName, diceRoller, returnText);
+                }
+                else if (newPopulation < 10)
                 {
                     game.RemoveCityByName(this.CityName);
                     returnText.Add($"The {MonsterName}'s rampage killed most of the people of {CityName}.  Whoever was left escaped and the city is no more.");

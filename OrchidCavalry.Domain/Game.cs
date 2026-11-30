@@ -20,6 +20,7 @@ namespace OrchidCavalry.Domain
             Commander = commander;
             this.Characters.Add(commander);
             this.Factions.AddRange(FixedFactions.Create());
+            PremadeLocations.AddTo(this);
 
             commander.MakeCommander();
         }

@@ -1,4 +1,4 @@
-using OrchidCavalry.Domain.Enumerations;
+﻿using OrchidCavalry.Domain.Enumerations;
 using OrchidCavalry.Domain.Services;
 using OrchidCavalry.Domain;
 using OrchidCavalry.Services;
@@ -23,6 +23,13 @@ namespace OrchidCavalry.Services.Tests
         public Queue<bool> CoinFlips { get; } = new();
 
         public bool FlipCoin() => CoinFlips.Count > 0 ? CoinFlips.Dequeue() : true;
+
+        /// <summary>
+        /// Results for RollNumber, in order.  Defaults to min once exhausted.
+        /// </summary>
+        public Queue<int> Numbers { get; } = new();
+
+        public int RollNumber(int min, int max) => Numbers.Count > 0 ? Numbers.Dequeue() : min;
 
         public DieResult Roll(int modifier = 0, bool isDebilitated = false, bool isEnhanced = false)
         {

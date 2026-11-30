@@ -11,6 +11,8 @@ namespace OrchidCavalry.Domain.Quests
     {
         public string MonsterName { get; set; } = monsterName;
 
+        protected override bool AreDeathsByCreatures => true;
+
         /// <summary>
         /// Create a monster quest
         /// </summary>

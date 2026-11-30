@@ -166,6 +166,11 @@ namespace OrchidCavalry.Domain.Quests
 
             var isFatal = result == DieResult.Catastrophe || result <= DieResult.Fail && character.Skills.All(x => x.IsDebilitated);
 
+            if (isFatal && this.TryAngelBaneSave(game, diceRoller, returnText, characterSlot))
+            {
+                return;
+            }
+
             if (isFatal && character.HasArtifacts())
             {
                 // An artifact is lost instead of the character's life
@@ -209,6 +214,86 @@ namespace OrchidCavalry.Domain.Quests
                     character.EnhanceRandomCharacterSkill();
                 }
             }
+        }
+
+        /// <summary>
+        /// Whether a character who dies on this quest dies at the hands of a creature (for Angel Bane's save)
+        /// </summary>
+        protected virtual bool AreDeathsByCreatures => false;
+
+        /// <summary>
+        /// Whether Angel Bane has used up their save on this quest
+        /// </summary>
+        public bool HasAngelBaneSaved { get; set; } = false;
+
+        /// <summary>
+        /// True while Angel Bane's save roll is being resolved, so the consequences of that roll cannot trigger another save
+        /// </summary>
+        private bool isAngelBaneSaving = false;
+
+        /// <summary>
+        /// If this is a quest against a creature and Angel Bane is on it and has not used up their save, they roll Knowledge to prevent a death (their own included).
+        /// Minor Success or better saves the character, who withdraws from the quest, and uses up the save; a Catastrophe uses up the save; a Fail does not.
+        /// Their roll has the same consequences for them as a quest roll.  This happens before an artifact is lost or Abdulahi Sable revives.
+        /// </summary>
+        /// <returns>Whether the death has been fully dealt with: the character was saved, or Angel Bane was saving themself and their own roll was fatal (already applied)</returns>
+        private bool TryAngelBaneSave(Game game, IDiceRoller diceRoller, List<string> returnText, QuestCharacterSlot fallenSlot)
+        {
+            if (!this.AreDeathsByCreatures || this.HasAngelBaneSaved || this.isAngelBaneSaving)
+            {
+                return false;
+            }
+
+            var angelSlot = this.GetFilledCharacterSlots().FirstOrDefault(x => x.Character!.Id == AngelBane.CharacterId);
+            if (angelSlot == null)
+            {
+                return false;
+            }
+
+            var angel = angelSlot.Character!;
+            var fallen = fallenSlot.Character!;
+            var isSelf = angelSlot == fallenSlot;
+            var knowledge = angel.UpdateCharacterSkillValue(Skill.Knowledge, 0);
+
+            var result = diceRoller.Roll(knowledge.Value, knowledge.IsDebilitated, knowledge.IsEnhanced);
+
+            if (result >= DieResult.MinorSuccess || result == DieResult.Catastrophe)
+            {
+                this.HasAngelBaneSaved = true;
+            }
+
+            if (result >= DieResult.MinorSuccess)
+            {
+                returnText.Add(isSelf
+                    ? $"{angel.GetNameAndRank()} saved themself and has withdrawn from the quest."
+                    : $"{angel.GetNameAndRank()} saved {fallen.GetNameAndRank()}, who has withdrawn from the quest.");
+            }
+            else
+            {
+                returnText.Add(isSelf
+                    ? $"{angel.GetNameAndRank()} failed to save themself."
+                    : $"{angel.GetNameAndRank()} failed to save {fallen.GetNameAndRank()}.");
+            }
+
+            this.isAngelBaneSaving = true;
+            try
+            {
+                this.ApplyRollConsequences(game, diceRoller, returnText, angelSlot, knowledge, result);
+            }
+            finally
+            {
+                this.isAngelBaneSaving = false;
+            }
+
+            if (result >= DieResult.MinorSuccess)
+            {
+                fallenSlot.UnassignCharacter();
+                return true;
+            }
+
+            // Angel Bane's failed attempt to save themself was itself fatal, and its consequences have already been applied
+            var ownRollWasFatal = result == DieResult.Catastrophe || result <= DieResult.Fail && angel.Skills.All(x => x.IsDebilitated);
+            return isSelf && ownRollWasFatal;
         }
 
         /// <summary>

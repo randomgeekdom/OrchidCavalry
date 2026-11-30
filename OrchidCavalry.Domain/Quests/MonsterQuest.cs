@@ -30,12 +30,20 @@ namespace OrchidCavalry.Domain.Quests
                 var currentPopulation = city.Population;
                 var newPopulation = currentPopulation;
 
+                var rulingFactionId = city.RulingFactionId;
+                var reputationLost = 0;
+
                 var monsterRampageComplete = false;
                 var returnText = new List<string>();
 
                 while (newPopulation > 0 && !monsterRampageComplete)
                 {
                     var result = diceRoller.Roll(0, isDebilitated: true);
+
+                    if (IsFailStateReputationLost(result, diceRoller))
+                    {
+                        reputationLost++;
+                    }
 
                     if (result < DieResult.Success)
                     {
@@ -67,6 +75,8 @@ namespace OrchidCavalry.Domain.Quests
                         returnText.Add($"The {MonsterName} did manage to kill {populationKilled} of the population.");
                     }
                 }
+
+                LoseFailStateReputation(game, rulingFactionId, reputationLost, returnText);
 
                 return string.Join(" ", returnText);
             });

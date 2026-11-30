@@ -32,12 +32,20 @@ namespace OrchidCavalry.Domain.Quests
                 var currentPopulation = city.Population;
                 var newPopulation = currentPopulation;
 
+                var rulingFactionId = city.RulingFactionId;
+                var reputationLost = 0;
+
                 var maraudingComplete = false;
                 var returnText = new List<string>();
 
                 while (newPopulation > 0 && !maraudingComplete)
                 {
                     var result = diceRoller.Roll(0, isDebilitated: true);
+
+                    if (IsFailStateReputationLost(result, diceRoller))
+                    {
+                        reputationLost++;
+                    }
 
                     if (result < DieResult.Success)
                     {
@@ -63,6 +71,8 @@ namespace OrchidCavalry.Domain.Quests
                     game.RemoveCityByName(this.CityName);
                     returnText.Add($"The {BandName}'s rampage killed most of the people of {CityName}.  Whoever was left escaped and the city is no more.");
                 }
+
+                LoseFailStateReputation(game, rulingFactionId, reputationLost, returnText);
 
                 return string.Join(" ", returnText);
             });

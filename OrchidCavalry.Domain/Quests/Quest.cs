@@ -254,6 +254,25 @@ namespace OrchidCavalry.Domain.Quests
             return result >= DieResult.MinorSuccess;
         }
 
+        /// <summary>
+        /// Whether a city's fail-state roll costs the ruling faction 1 reputation: a Catastrophe always does, a Fail does on a coin flip
+        /// </summary>
+        protected static bool IsFailStateReputationLost(DieResult result, IDiceRoller diceRoller) =>
+            result == DieResult.Catastrophe || result == DieResult.Fail && diceRoller.FlipCoin();
+
+        /// <summary>
+        /// Lowers the Orchid Cavalry's reputation with a faction (never below 0) and adds the alert text when anything was lost
+        /// </summary>
+        protected static void LoseFailStateReputation(Game game, Guid factionId, int amount, List<string> returnText)
+        {
+            var lost = game.LoseFactionReputation(factionId, amount);
+            if (lost > 0)
+            {
+                var faction = game.Factions.First(x => x.Id == factionId);
+                returnText.Add($"The Orchid Cavalry's reputation with {faction.Name} fell by {lost}.");
+            }
+        }
+
         public IEnumerable<QuestCharacterSlot> GetFilledCharacterSlots() => CharacterSlots.Where(x => x.Character != null);
 
         public int GetMaxNumberOfCharacters() => this.CharacterSlots.Count;

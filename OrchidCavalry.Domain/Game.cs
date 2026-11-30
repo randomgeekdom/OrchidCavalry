@@ -130,6 +130,18 @@ namespace OrchidCavalry.Domain
             this.AddToFactionReputation(faction, amount);
         }
 
+        /// <summary>
+        /// Lowers the Orchid Cavalry's reputation with a faction, never below 0
+        /// </summary>
+        /// <returns>The reputation actually lost</returns>
+        public int LoseFactionReputation(Guid factionId, int amount)
+        {
+            var faction = this.Factions.First(x => x.Id == factionId);
+            var lost = Math.Min(amount, Math.Max(faction.OrchidCavalryReputation, 0));
+            faction.OrchidCavalryReputation -= lost;
+            return lost;
+        }
+
         public City GetCityByName(string name)
         {
             return this.Cities.Single(x => x.Name == name);

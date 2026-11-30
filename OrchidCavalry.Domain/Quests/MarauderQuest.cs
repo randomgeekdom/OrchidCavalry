@@ -76,6 +76,10 @@ namespace OrchidCavalry.Domain.Quests
                     game.RemoveCityByName(this.CityName);
                     returnText.Add($"The {BandName}'s rampage killed most of the people of {CityName}.  Whoever was left escaped and the city is no more.");
                 }
+                else
+                {
+                    city.Population = newPopulation;
+                }
 
                 LoseFailStateReputation(game, rulingFactionId, reputationLost, returnText);
 

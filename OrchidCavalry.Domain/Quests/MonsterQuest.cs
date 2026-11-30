@@ -73,6 +73,7 @@ namespace OrchidCavalry.Domain.Quests
                 }
                 else
                 {
+                    city.Population = newPopulation;
                     var populationKilled = currentPopulation - newPopulation;
                     if (populationKilled > 0)
                     {

@@ -4,7 +4,8 @@ namespace OrchidCavalry.Domain
 {
     /// <summary>
     /// Angel Bane joins once per game when The Catharsis Outcasts' reputation is high enough.
-    /// On monster quests they can roll Knowledge to prevent a death (see Quest.TryAngelBaneSave)
+    /// On monster quests they can roll Knowledge to prevent a death (see Quest.TryAngelBaneSave).
+    /// They join carrying The Book of Duress
     /// </summary>
     public static class AngelBane
     {
@@ -21,6 +22,7 @@ namespace OrchidCavalry.Domain
             character.UpdateCharacterSkillValue(Skill.Destiny, 1);
             character.UpdateCharacterSkillValue(Skill.Wealth, 1);
             character.UpdateCharacterSkillValue(Skill.Willpower, 1);
+            character.AddArtifact(FixedArtifacts.CreateBookOfDuress());
 
             return character;
         }

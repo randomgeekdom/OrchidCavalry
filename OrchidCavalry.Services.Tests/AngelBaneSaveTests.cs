@@ -30,6 +30,8 @@ namespace OrchidCavalry.Services.Tests
             }
 
             var angel = AngelBane.Create();
+            // These tests are about saves and deaths, so Angel's Book of Duress is set aside
+            angel.Artifacts.Clear();
             game.AddCharacter(angel);
             quest.CharacterSlots[companionCount].AssignCharacter(angel);
 
@@ -148,6 +150,22 @@ namespace OrchidCavalry.Services.Tests
             await quest.EvaluateQuestAsync(game, dice);
 
             Assert.Contains(artifact, companions[0].Artifacts);
+        }
+
+        [Fact]
+        public async Task FatalSelfSave_WithBookOfDuress_LosesBookInsteadOfDying()
+        {
+            var (game, quest, angel, _) = Arrange(0);
+            angel.AddArtifact(FixedArtifacts.CreateBookOfDuress());
+            // Angel's fatal roll, then a Catastrophe save; the Book is lost instead and Angel withdraws; MinorSuccess stops the rampage
+            var dice = new FakeDiceRoller(DieResult.Catastrophe, DieResult.Catastrophe, DieResult.MinorSuccess);
+
+            var result = await quest.EvaluateQuestAsync(game, dice);
+
+            Assert.Contains(angel, game.Characters);
+            Assert.Empty(angel.Artifacts);
+            Assert.Contains(game.LostArtifacts, x => x.Id == FixedArtifacts.BookOfDuressId);
+            Assert.Contains("Angel Bane lost The Book of Duress but survived", result);
         }
 
         [Fact]

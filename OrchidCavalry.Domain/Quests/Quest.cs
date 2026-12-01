@@ -178,12 +178,12 @@ namespace OrchidCavalry.Domain.Quests
 
                 if (diceRoller.FlipCoin())
                 {
-                    returnText.Add($"{character.GetNameAndRank()} lost the {artifact.Name} but survived, and has withdrawn from the quest.");
+                    returnText.Add($"{character.GetNameAndRank()} lost {artifact.Name} but survived, and has withdrawn from the quest.");
                     characterSlot.UnassignCharacter();
                 }
                 else
                 {
-                    returnText.Add($"{character.GetNameAndRank()} lost the {artifact.Name} but survived, and fights on.");
+                    returnText.Add($"{character.GetNameAndRank()} lost {artifact.Name} but survived, and fights on.");
                 }
             }
             else if (isFatal)

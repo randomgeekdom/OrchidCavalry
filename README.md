@@ -18,7 +18,8 @@ This document describes only what exists in the code. It does not invent or desc
 **Artifacts** (`Artifact`)
 - A named item a character can collect. Artifacts have no other effect yet.
 - When a character carrying artifacts suffers a fatal result in a quest, they lose a random artifact instead of dying. A coin flip decides whether they withdraw from the quest or fight on. The lost artifact goes into `Game.LostArtifacts`, out in the world.
-- Artifacts come only from specific quests: a quest's `Artifacts` list is awarded to the winning character, with award text each such quest supplies by overriding `GetArtifactAwardText`.
+- Artifacts come from specific quests (a quest's `Artifacts` list is awarded to the winning character, with award text each such quest supplies by overriding `GetArtifactAwardText`) or from fixed characters who join carrying them.
+- Fixed artifacts (`FixedArtifacts`): The Book of Duress, which Angel Bane carries when they join. It has only the standard artifact behavior.
 
 **Cities** (`City`)
 - Name, biome, population, and the ID of the ruling faction.
@@ -99,6 +100,6 @@ Unpackaged Windows runs resolve the custom fonts from the output directory, and 
 ## Known state (from the code)
 
 - There is no game-over condition by design: the game is an endless sandbox, and turns continue even if all characters die or all cities fall.
-- No quest awards artifacts yet, so characters cannot currently obtain one.
+- No quest awards artifacts yet; the only artifact in play is The Book of Duress, carried by Angel Bane.
 - 9 of the 15 defined skills are unused in quest resolution.
 - Progress is expressed as a score (successfully-completed quests, faction reputation, character victories, and turns survived) rather than a win/loss state.

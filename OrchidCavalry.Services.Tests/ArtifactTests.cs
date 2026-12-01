@@ -61,7 +61,7 @@ namespace OrchidCavalry.Services.Tests
             Assert.Empty(character.Artifacts);
             Assert.Contains(artifact, game.LostArtifacts);
             Assert.Single(dice.Rolled);
-            Assert.Contains("lost the Orb but survived, and has withdrawn from the quest.", result);
+            Assert.Contains("lost Orb but survived, and has withdrawn from the quest.", result);
         }
 
         [Fact]
@@ -76,7 +76,7 @@ namespace OrchidCavalry.Services.Tests
 
             Assert.Contains(character, game.Characters);
             Assert.Equal(2, dice.Rolled.Count);
-            Assert.Contains("lost the Orb but survived, and fights on.", result);
+            Assert.Contains("lost Orb but survived, and fights on.", result);
             Assert.Contains("The test quest was won.", result);
         }
 

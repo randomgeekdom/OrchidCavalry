@@ -58,6 +58,32 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Fact]
+        public void JoinsCarryingBookOfDuress()
+        {
+            var game = NewGame(26);
+
+            AngelBane.JoinIfReady(game);
+
+            var artifact = Assert.Single(game.Characters.Single(x => x.Id == AngelBane.CharacterId).Artifacts);
+            Assert.Equal(FixedArtifacts.BookOfDuressId, artifact.Id);
+            Assert.Equal("The Book of Duress", artifact.Name);
+        }
+
+        [Fact]
+        public void BookOfDuress_SurvivesSaveAndLoad()
+        {
+            var game = NewGame(26);
+            AngelBane.JoinIfReady(game);
+
+            var settings = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.Auto };
+            var loaded = JsonConvert.DeserializeObject<Game>(JsonConvert.SerializeObject(game, settings), settings)!;
+
+            var artifact = Assert.Single(loaded.Characters.Single(x => x.Id == AngelBane.CharacterId).Artifacts);
+            Assert.Equal(FixedArtifacts.BookOfDuressId, artifact.Id);
+            Assert.Equal("The Book of Duress", artifact.Name);
+        }
+
+        [Fact]
         public async Task NextTurn_AngelBaneJoinsOnce()
         {
             var game = NewGame(26);

@@ -39,7 +39,7 @@ namespace OrchidCavalry.Services.Tests
                 game.AddCharacter(new Character($"Member{i}", "Test"));
             }
 
-            var service = new GameplayService(new StubCharacterService(), new DiceRoller(), new NoOpQuestService());
+            var service = new GameplayService(new StubCharacterService(), new DiceRoller(), new NoOpQuestService(), new NoOpCityService());
 
             await service.NextTurnAsync(game);
             await service.NextTurnAsync(game);

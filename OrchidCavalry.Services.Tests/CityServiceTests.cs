@@ -1,5 +1,6 @@
 using OrchidCavalry.Domain;
 using OrchidCavalry.Domain.Quests;
+using OrchidCavalry.Domain.Services;
 
 namespace OrchidCavalry.Services.Tests
 {
@@ -61,6 +62,59 @@ namespace OrchidCavalry.Services.Tests
             }
 
             Assert.True(game.Factions.Count < 51, $"A new faction was added for every city ({game.Factions.Count} factions).");
+        }
+
+        [Theory]
+        [InlineData(25, 26)]
+        [InlineData(500, 501)]
+        [InlineData(1000, 1002)]
+        [InlineData(100_000, 100_287)]
+        public async Task IncreasePopulationAsync_GrowsByRateWithMinimumOfOne(int startingPopulation, int expectedPopulation)
+        {
+            var city = new City("GrowingCity", Guid.NewGuid(), "Plain") { Population = startingPopulation };
+
+            await CreateCityService().IncreasePopulationAsync([city]);
+
+            Assert.Equal(expectedPopulation, city.Population);
+        }
+
+        [Theory]
+        [InlineData(City.MaximumPopulation - 1)]
+        [InlineData(City.MaximumPopulation)]
+        public async Task IncreasePopulationAsync_NeverExceedsTheCap(int startingPopulation)
+        {
+            var city = new City("CappedCity", Guid.NewGuid(), "Plain") { Population = startingPopulation };
+
+            await CreateCityService().IncreasePopulationAsync([city]);
+
+            Assert.Equal(City.MaximumPopulation, city.Population);
+        }
+
+        [Fact]
+        public async Task NextTurn_GrowsEveryCityIncludingPsychariumOutpostWithoutAlerts()
+        {
+            var commander = new Character("Commander", "Test");
+            commander.MakeCommander();
+            var game = new Game(commander);
+            var faction = game.AddFaction("TestFaction");
+            var city = game.AddNewCity("GrowingCity", faction.Id, "Plain");
+            city.Population = 500;
+
+            // Seed enough characters that recruitment doesn't add an alert.
+            for (var i = 0; i < 8; i++)
+            {
+                game.AddCharacter(new Character($"Member{i}", "Test"));
+            }
+
+            var outpost = game.Cities.Single(x => x.Id == PsychariumOutpost.CityId);
+            var alertCount = game.Alerts.Count;
+
+            var service = new GameplayService(new StubCharacterService(), new DiceRoller(), new NoOpQuestService(), CreateCityService());
+            await service.NextTurnAsync(game);
+
+            Assert.Equal(501, city.Population);
+            Assert.Equal(PsychariumOutpost.StartingPopulation + 1, outpost.Population);
+            Assert.Equal(alertCount, game.Alerts.Count);
         }
 
         private static CityService CreateCityService()

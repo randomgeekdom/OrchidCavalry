@@ -25,7 +25,7 @@ namespace OrchidCavalry.Services.Tests
 
             game.KillCharacter(commander);
 
-            var service = new GameplayService(new StubCharacterService(), new DiceRoller(), new NoOpQuestService());
+            var service = new GameplayService(new StubCharacterService(), new DiceRoller(), new NoOpQuestService(), new NoOpCityService());
 
             await service.NextTurnAsync(game);
 

@@ -42,7 +42,13 @@ namespace OrchidCavalry.Services
             {
                 foreach (var city in cities)
                 {
-                    city.Population += Math.Max((int)(city.Population * 0.00287671232), 1);
+                    if (city.Population >= City.MaximumPopulation)
+                    {
+                        continue;
+                    }
+
+                    var growth = Math.Max((int)(city.Population * 0.00287671232), 1);
+                    city.Population = Math.Min(city.Population + growth, City.MaximumPopulation);
                 }
             });
         }

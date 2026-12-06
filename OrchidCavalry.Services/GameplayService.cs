@@ -9,9 +9,11 @@ namespace OrchidCavalry.Services
     /// <param name="characterService">The character service for generating new characters</param>
     /// <param name="diceRoller">Dice roller for skill checks</param>
     /// <param name="questService">The service for generating quests</param>
-    public class GameplayService(ICharacterService characterService, IDiceRoller diceRoller, IQuestService questService) : IGameplayService
+    /// <param name="cityService">The service for growing city populations</param>
+    public class GameplayService(ICharacterService characterService, IDiceRoller diceRoller, IQuestService questService, ICityService cityService) : IGameplayService
     {
         private readonly ICharacterService characterService = characterService;
+        private readonly ICityService cityService = cityService;
 
         private readonly IDiceRoller diceRoller = diceRoller;
         private readonly IQuestService questService = questService;
@@ -26,6 +28,9 @@ namespace OrchidCavalry.Services
         {
             // The sandbox never ends, so a turn simply advances the clock
             game.TurnCount++;
+
+            // Cities grow before quests resolve
+            await this.cityService.IncreasePopulationAsync(game.Cities);
 
             // Loop through quests and evaluate them
             foreach (var quest in game.Quests.ToList())

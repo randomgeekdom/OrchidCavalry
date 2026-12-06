@@ -7,6 +7,11 @@ namespace OrchidCavalry.Domain
     /// </summary>
     public class City : Entity
     {
+        /// <summary>
+        /// The most people any municipality can hold.  Population growth stops here.
+        /// </summary>
+        public const int MaximumPopulation = 20_000_000;
+
         private readonly Random random = new();
 
         public City(string name, Guid rulingFactionId, string biome)

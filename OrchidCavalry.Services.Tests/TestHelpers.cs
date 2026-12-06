@@ -44,6 +44,13 @@ namespace OrchidCavalry.Services.Tests
         public Task GenerateQuestsAsync(Game game) => Task.CompletedTask;
     }
 
+    internal class NoOpCityService : ICityService
+    {
+        public Task<City> GetUnthreatenedRandomCityAsync(Game game) => throw new NotSupportedException();
+
+        public Task IncreasePopulationAsync(IEnumerable<City> cities) => Task.CompletedTask;
+    }
+
     internal class StubCharacterService : ICharacterService
     {
         public Character GenerateCharacter() => new Character("Conscript", "Test");

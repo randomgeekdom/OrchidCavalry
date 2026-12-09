@@ -52,7 +52,7 @@ namespace OrchidCavalry.ViewModels
             await this.choicePopupService.ShowAsync(choice, x =>
             {
                 var character = this.Game.Characters.First(c => c.Id == x);
-                questCharacterSlot.AssignCharacter(character);
+                this.Quest.AssignCharacter(questCharacterSlot, character);
                 this.OnPropertyChanged(nameof(Quest));
                 this.OnPropertyChanged(nameof(Text));
                 this.OnPropertyChanged(nameof(CharacterSlots));

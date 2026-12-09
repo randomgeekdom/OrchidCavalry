@@ -1,4 +1,5 @@
 ﻿using OrchidCavalry.Domain;
+using OrchidCavalry.Domain.Enumerations;
 using OrchidCavalry.Domain.Quests;
 
 namespace OrchidCavalry.Domain
@@ -65,9 +66,19 @@ namespace OrchidCavalry.Domain
         public bool HasAngelBaneJoined { get; set; } = false;
 
         /// <summary>
+        /// Whether Mark Caller has ever joined.  He can only join once per game
+        /// </summary>
+        public bool HasMarkCallerJoined { get; set; } = false;
+
+        /// <summary>
         /// Artifacts characters have lost.  They are out in the world and can turn up again
         /// </summary>
         public List<Artifact> LostArtifacts { get; set; } = [];
+
+        /// <summary>
+        /// Vehicles lost when no members remained to inherit them.  They are out in the world and can turn up again
+        /// </summary>
+        public List<Vehicle> LostVehicles { get; set; } = [];
 
         /// <summary>
         /// The quests the cavalry has successfully completed
@@ -198,9 +209,33 @@ namespace OrchidCavalry.Domain
         /// </summary>
         public int GetScore() => this.GetSuccessfulQuestCount() + this.GetTotalFactionReputation() + this.GetTotalVictories() + this.TurnCount;
 
+        /// <summary>
+        /// Remove a dead character.  Their vehicles pass to the member with the highest Tinker (ties: highest rank, then random),
+        /// or are lost out into the world if no members remain
+        /// </summary>
         public void KillCharacter(Character character)
         {
             this.Characters.Remove(character);
+
+            foreach (var vehicle in character.Vehicles.ToList())
+            {
+                character.Vehicles.Remove(vehicle);
+
+                var heir = this.Characters
+                    .OrderByDescending(x => x.Skills.FirstOrDefault(y => y.Skill == Skill.Tinker)?.Value.Value ?? 0)
+                    .ThenByDescending(x => x.GetRankOrder())
+                    .ThenBy(x => Guid.NewGuid())
+                    .FirstOrDefault();
+
+                if (heir != null)
+                {
+                    heir.AddVehicle(vehicle);
+                }
+                else
+                {
+                    this.LostVehicles.Add(vehicle);
+                }
+            }
         }
 
         /// <summary>

@@ -50,6 +50,22 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <Border IsVisible="{Binding HasInventory}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource SectionTitle}" Text="INVENTORY" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Inventory}" Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Name}" TextColor="{StaticResource GoldBright}" />
+                                        <Label Style="{StaticResource MutedLabel}" Text="{Binding Description}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
                 <Border>
                     <VerticalStackLayout Spacing="10">
                         <Label Style="{StaticResource SectionTitle}" Text="TITLES" />

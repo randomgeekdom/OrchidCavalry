@@ -45,6 +45,7 @@ namespace OrchidCavalry.Services
             FatherSamson.JoinIfReady(game);
             AbdulahiSable.JoinIfReady(game);
             AngelBane.JoinIfReady(game);
+            MarkCaller.JoinIfReady(game);
 
             // Generate quests to be taken
             await this.questService.GenerateQuestsAsync(game);

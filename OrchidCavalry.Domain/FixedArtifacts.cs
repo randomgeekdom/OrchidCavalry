@@ -10,6 +10,6 @@ namespace OrchidCavalry.Domain
         /// <summary>
         /// The Book of Duress.  Angel Bane carries it when they join
         /// </summary>
-        public static Artifact CreateBookOfDuress() => new("The Book of Duress") { Id = BookOfDuressId };
+        public static Artifact CreateBookOfDuress() => new("The Book of Duress", "A book bound in red leather.  Something strange with it.") { Id = BookOfDuressId };
     }
 }

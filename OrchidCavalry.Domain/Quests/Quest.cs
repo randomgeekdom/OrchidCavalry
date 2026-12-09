@@ -358,6 +358,26 @@ namespace OrchidCavalry.Domain.Quests
             }
         }
 
+        /// <summary>
+        /// Whether The Dryad Express has already cut this quest's countdown.  It only does so once per quest
+        /// </summary>
+        public bool HasDryadExpressSpedUp { get; set; } = false;
+
+        /// <summary>
+        /// Assign a character to one of this quest's slots.  The first time The Dryad Express's pilot is assigned to this quest,
+        /// its countdown drops by 1 (never below 0)
+        /// </summary>
+        public void AssignCharacter(QuestCharacterSlot characterSlot, Character character)
+        {
+            characterSlot.AssignCharacter(character);
+
+            if (!this.HasDryadExpressSpedUp && character.Vehicles.Any(x => x.Id == FixedVehicles.DryadExpressId))
+            {
+                this.HasDryadExpressSpedUp = true;
+                this.Expiration = Math.Max(this.Expiration - 1, 0);
+            }
+        }
+
         public IEnumerable<QuestCharacterSlot> GetFilledCharacterSlots() => CharacterSlots.Where(x => x.Character != null);
 
         public int GetMaxNumberOfCharacters() => this.CharacterSlots.Count;

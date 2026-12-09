@@ -20,6 +20,11 @@ namespace OrchidCavalry.Domain
 
         public List<CharacterSkill> Skills { get; set; } = [];
 
+        /// <summary>
+        /// The vehicles this character pilots
+        /// </summary>
+        public List<Vehicle> Vehicles { get; set; } = [];
+
         public List<string> Titles { get; set; } = [];
 
         public int Victories { get; set; } = 0;
@@ -29,6 +34,14 @@ namespace OrchidCavalry.Domain
             if (!Artifacts.Contains(artifact))
             {
                 Artifacts.Add(artifact);
+            }
+        }
+
+        public void AddVehicle(Vehicle vehicle)
+        {
+            if (!Vehicles.Contains(vehicle))
+            {
+                Vehicles.Add(vehicle);
             }
         }
 
@@ -99,6 +112,19 @@ namespace OrchidCavalry.Domain
             }
 
             return Enum.GetValues<Rank>().Where(x => Victories > ((int)x) * (3 + (int)x)).OrderByDescending(x => x).FirstOrDefault().ToString();
+        }
+
+        /// <summary>
+        /// A number for comparing ranks: higher is a higher rank.  The Commander is always the highest
+        /// </summary>
+        public int GetRankOrder()
+        {
+            if (IsCommander())
+            {
+                return int.MaxValue;
+            }
+
+            return (int)Enum.GetValues<Rank>().Where(x => Victories > ((int)x) * (3 + (int)x)).OrderByDescending(x => x).FirstOrDefault();
         }
 
         public bool IsCommander()

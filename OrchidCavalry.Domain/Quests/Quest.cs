@@ -68,7 +68,7 @@ namespace OrchidCavalry.Domain.Quests
                         returnText.Add(resolution.SuccessText);
                         character.AddTitle(resolution.VictoryTitle);
                         character.AddVictory();
-                        resolution.ExtraAction?.Invoke();
+                        resolution.ExtraAction?.Invoke(diceRoller);
                         game.AddToFactionReputation(city.RulingFactionId, resolution.CityReputationModifier);
 
                         returnText.Add($"Special kudos to {character.GetNameAndRank()}");

@@ -46,7 +46,7 @@ namespace OrchidCavalry.Domain.Quests.Unique
             return [
                 new QuestResolution(Skill.Melee, $"The Fungalsaur has been slain in the wilds near {this.CityName} thanks to the Orchid Cavalry.", "Fungalsaur Slayer"),
                 new QuestResolution(Skill.Target, $"The Fungalsaur has been slain in the wilds near {this.CityName} thanks to the Orchid Cavalry.", "Fungalsaur Slayer"),
-                new QuestResolution(Skill.Aura, $"The ancient Fungalsaur has been tamed in the wilds near {this.CityName} thanks to the Orchid Cavalry.", "Fungalsaur Whisperer", 1, () => game.AddCharacter(SelenaPancoastCharacter))
+                new QuestResolution(Skill.Aura, $"The ancient Fungalsaur has been tamed in the wilds near {this.CityName} thanks to the Orchid Cavalry.", "Fungalsaur Whisperer", 1, _ => game.AddCharacter(SelenaPancoastCharacter))
                 ];
         }
     }

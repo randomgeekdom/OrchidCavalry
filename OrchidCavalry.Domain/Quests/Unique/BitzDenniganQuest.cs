@@ -36,9 +36,9 @@ namespace OrchidCavalry.Domain.Quests.Unique
         public override List<QuestResolution> GetQuestResolutions(Game game)
         {
             return [
-                new QuestResolution(Enumerations.Skill.Deduction, "Thanks to the Orchid Cavalry, the true murderer has been found and Bitz Dennigan has been set free.  She has agreed to join the Orchid Cavalry", "Murder Investigator", 1, ()=>game.AddCharacter(BitzDenniganCharacter)),
+                new QuestResolution(Enumerations.Skill.Deduction, "Thanks to the Orchid Cavalry, the true murderer has been found and Bitz Dennigan has been set free.  She has agreed to join the Orchid Cavalry", "Murder Investigator", 1, _ => game.AddCharacter(BitzDenniganCharacter)),
 
-                new QuestResolution(Enumerations.Skill.Influence, "Thanks to a resounding defense, Bitz Dennigan has been found innocent of her crimes and has agreed to join the Orchid Cavalry.", "Resounding Orator", 1, ()=>game.AddCharacter(BitzDenniganCharacter)),
+                new QuestResolution(Enumerations.Skill.Influence, "Thanks to a resounding defense, Bitz Dennigan has been found innocent of her crimes and has agreed to join the Orchid Cavalry.", "Resounding Orator", 1, _ => game.AddCharacter(BitzDenniganCharacter)),
 
                 new QuestResolution(Enumerations.Skill.Movement, "With no other option, the Orchid Cavalry has broken Bitz Dennigan out of jail.  She has scattered to the wind.", string.Empty, -1)
                 ];

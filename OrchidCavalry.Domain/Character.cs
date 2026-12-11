@@ -1,5 +1,6 @@
 ﻿using OrchidCavalry.Domain;
 using OrchidCavalry.Domain.Enumerations;
+using OrchidCavalry.Domain.Services;
 using OrchidCavalry.Domain.ValueTypes;
 
 namespace OrchidCavalry.Domain
@@ -7,6 +8,11 @@ namespace OrchidCavalry.Domain
     public class Character(string firstName, string lastName) : Entity
     {
         private const string CommanderTitle = "Orchid Cavalry Commander";
+
+        /// <summary>
+        /// The highest value a skill can have (enforced by SkillValue)
+        /// </summary>
+        private const int MaximumSkillValue = 6;
 
         public List<Artifact> Artifacts { get; set; } = [];
 
@@ -56,6 +62,29 @@ namespace OrchidCavalry.Domain
         }
 
         public int AddVictory() => ++this.Victories;
+
+        /// <summary>
+        /// Give the character skill points one at a time, each to a random skill (a skill can receive several).
+        /// Skills already at the maximum of 6 are skipped so the point goes to a different skill.
+        /// </summary>
+        /// <param name="points">How many skill points to spread</param>
+        /// <param name="diceRoller">Dice roller for picking each skill</param>
+        public void AddRandomSkillPoints(int points, IDiceRoller diceRoller)
+        {
+            for (int i = 0; i < points; i++)
+            {
+                var availableSkills = Enum.GetValues<Skill>()
+                    .Where(skill => (Skills.FirstOrDefault(x => x.Skill == skill)?.Value ?? 0) < MaximumSkillValue)
+                    .ToArray();
+                if (availableSkills.Length == 0)
+                {
+                    return;
+                }
+
+                var skill = availableSkills[diceRoller.RollNumber(0, availableSkills.Length - 1)];
+                UpdateCharacterSkillValue(skill, 1);
+            }
+        }
 
         public void DebilitateRandomCharacterSkill()
         {

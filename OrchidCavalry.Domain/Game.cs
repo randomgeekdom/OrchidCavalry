@@ -1,6 +1,7 @@
 ﻿using OrchidCavalry.Domain;
 using OrchidCavalry.Domain.Enumerations;
 using OrchidCavalry.Domain.Quests;
+using OrchidCavalry.Domain.Services;
 
 namespace OrchidCavalry.Domain
 {
@@ -117,11 +118,20 @@ namespace OrchidCavalry.Domain
             return faction;
         }
 
-        public void AddNewCharacter(string fullName)
+        /// <summary>
+        /// Add a new character to the cavalry with skill points spread randomly across their skills
+        /// </summary>
+        /// <param name="fullName">The character's full name</param>
+        /// <param name="skillPoints">How many skill points to spread</param>
+        /// <param name="diceRoller">Dice roller for picking each skill</param>
+        /// <returns>The new character</returns>
+        public Character AddNewCharacter(string fullName, int skillPoints, IDiceRoller diceRoller)
         {
             var splitName = fullName.Split(" ");
             var character = new Character(splitName[0], splitName.Length > 1 ? splitName[1] : "");
+            character.AddRandomSkillPoints(skillPoints, diceRoller);
             this.Characters.Add(character);
+            return character;
         }
 
         public City AddNewCity(string name, Guid rulingFactionId, string biome)

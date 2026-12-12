@@ -11,8 +11,10 @@ namespace OrchidCavalry.Services
     /// <summary>
     /// Creates a modal that shows the user a Character's attributes
     /// </summary>
-    public class CharacterPopupService(CharacterView characterView) : ICharacterPopupService
+    public class CharacterPopupService(CharacterView characterView, IChoicePopupService choicePopupService) : ICharacterPopupService
     {
+        private readonly IChoicePopupService choicePopupService = choicePopupService;
+
         /// <summary>
         /// The view that shows the character's characteristics
         /// </summary>
@@ -25,7 +27,7 @@ namespace OrchidCavalry.Services
         /// <returns>an awaitable task</returns>
         public async Task ShowCharacterAsync(CharacterPopupModel model)
         {
-            characterView.LoadViewModel(model.Character);
+            characterView.LoadViewModel(model.Character, model.Game, this.choicePopupService);
             await model.Navigation.PushAsync(characterView, true);
         }
     }

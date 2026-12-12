@@ -35,10 +35,26 @@ namespace OrchidCavalry.ViewModels
             this.ShowQuestPopupCommand = new AsyncRelayCommand(this.ShowQuestPopupAsync);
             this.ShowFactionPopupCommand = new AsyncRelayCommand(() => gameViewPopupService.ShowPopupAsync<FactionView>(this.game, this.navigation));
             this.ShowCitiesPopupCommand = new AsyncRelayCommand(() => gameViewPopupService.ShowPopupAsync<CitiesView>(this.game, this.navigation));
+            this.GiveCavalryVehicleCommand = new AsyncRelayCommand<InventoryItemViewModel>(this.GiveCavalryVehicleAsync);
 
         }
 
         public bool AreQuestsAvailable => (game?.Quests?.Count ?? 0) > 0;
+
+        /// <summary>
+        /// The vehicles the Cavalry holds with no pilot
+        /// </summary>
+        public IEnumerable<InventoryItemViewModel> CavalryVehicles =>
+            this.Game?.CavalryVehicles.Select(x => new InventoryItemViewModel(x.Name, x.Description, x, true)).ToList() ?? [];
+
+        public bool HasCavalryVehicles => this.Game?.CavalryVehicles.Count > 0;
+
+        public bool HasNoCavalryVehicles => !this.HasCavalryVehicles;
+
+        /// <summary>
+        /// Give a vehicle from the Cavalry's inventory to a character
+        /// </summary>
+        public AsyncRelayCommand<InventoryItemViewModel> GiveCavalryVehicleCommand { get; }
 
         public Character Commander => this.Game?.Commander;
 
@@ -135,10 +151,28 @@ namespace OrchidCavalry.ViewModels
 
         public async Task ShowCharacterPopupAsync(Character character)
         {
-            await this.characterPopupService.ShowCharacterAsync(new CharacterPopupModel { Character = character, Navigation = this.navigation });
+            await this.characterPopupService.ShowCharacterAsync(new CharacterPopupModel { Character = character, Game = this.game, Navigation = this.navigation });
         }
 
         private IEnumerable<Quest> GetAvailableQuests() => this.game?.Quests;
+
+        private async Task GiveCavalryVehicleAsync(InventoryItemViewModel item)
+        {
+            if (item?.Vehicle == null)
+            {
+                return;
+            }
+
+            var recipients = this.game.Characters
+                .Where(this.game.CanCharacterMoveVehicles)
+                .ToDictionary(x => x.Id, y => y.GetNameAndRank());
+
+            await this.choicePopupService.ShowAsync(new Choice($"Give {item.Vehicle.Name} to", recipients), id =>
+            {
+                this.game.GiveVehicle(item.Vehicle, this.game.Characters.First(x => x.Id == id));
+                this.NotifyAll();
+            }, this.navigation);
+        }
 
         private async Task ShowQuestPopupAsync()
         {

@@ -60,7 +60,8 @@ namespace OrchidCavalry.Services.Tests
             game.AddCharacter(character);
 
             var quest = MonsterQuest.Create("Goblin", "TestCity");
-            quest.Expiration = 0;
+            quest.HasStarted = true;
+            quest.ResolutionTime = 0;
             game.AddQuest(quest);
             quest.CharacterSlots[0].AssignCharacter(character);
 
@@ -86,7 +87,8 @@ namespace OrchidCavalry.Services.Tests
             game.AddCharacter(character);
 
             var quest = MonsterQuest.Create("Goblin", "TestCity");
-            quest.Expiration = 0;
+            quest.HasStarted = true;
+            quest.ResolutionTime = 0;
             game.AddQuest(quest);
             quest.CharacterSlots[0].AssignCharacter(character);
 

@@ -16,4 +16,13 @@ public partial class Dashboard : ContentPage
     }
 
     public DashboardViewModel DashboardViewModel { get; }
+
+    /// <summary>
+    /// Vehicles may have been moved on another page (a character's Inventory), so refresh on return
+    /// </summary>
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        this.DashboardViewModel.NotifyAll();
+    }
 }

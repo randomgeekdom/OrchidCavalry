@@ -7,11 +7,14 @@ namespace OrchidCavalry.Domain.Quests
 {
     public abstract class Quest : Entity
     {
-        public Quest(string title, string description, int expiration, int requiredNumberOfCharacters, int maxNumberOfCharacters, string cityName)
+        /// <param name="expiration">Time to start: turns of prep before the quest starts</param>
+        /// <param name="resolutionTime">Time to resolution: turns from the quest starting to it resolving</param>
+        public Quest(string title, string description, int expiration, int resolutionTime, int requiredNumberOfCharacters, int maxNumberOfCharacters, string cityName)
         {
             this.CityName = cityName;
             this.Description = description;
             this.Expiration = expiration;
+            this.ResolutionTime = resolutionTime;
 
             var optionalCharacters = maxNumberOfCharacters - requiredNumberOfCharacters;
 
@@ -31,7 +34,20 @@ namespace OrchidCavalry.Domain.Quests
         public List<QuestCharacterSlot> CharacterSlots { get; set; } = [];
         public string CityName { get; set; }
         public string Description { get; set; }
+        /// <summary>
+        /// Time to start: the turns of prep left before the quest starts.  During prep characters can be swapped in and out
+        /// </summary>
         public int Expiration { get; set; }
+
+        /// <summary>
+        /// Time to resolution: once the quest has started, the turns left before it resolves
+        /// </summary>
+        public int ResolutionTime { get; set; }
+
+        /// <summary>
+        /// Whether prep is over and the quest is under way.  Its characters are locked in: they can't be swapped, and can't give or take vehicles
+        /// </summary>
+        public bool HasStarted { get; set; } = false;
         /// <summary>
         /// Artifacts awarded to the character who wins the quest
         /// </summary>
@@ -45,9 +61,31 @@ namespace OrchidCavalry.Domain.Quests
             var city = game.GetCityByName(CityName);
             var returnText = new List<string>();
             var questSucceeded = false;
-            if (Expiration > 0)
+
+            if (!this.HasStarted)
             {
-                Expiration--;
+                this.Expiration = Math.Max(this.Expiration - 1, 0);
+                if (this.Expiration > 0)
+                {
+                    return null;
+                }
+
+                if (this.GetFilledCharacterSlots().Count() < this.GetRequiredNumberOfCharacters())
+                {
+                    // Not enough characters: the quest doesn't happen, and its fail state runs as usual
+                    var failText = await this.EvaluateFailStateAsync(game, diceRoller);
+                    this.UnassignAllCharacters();
+                    game.RemoveQuest(this);
+                    return failText;
+                }
+
+                this.Start();
+                return null;
+            }
+
+            this.ResolutionTime = Math.Max(this.ResolutionTime - 1, 0);
+            if (this.ResolutionTime > 0)
+            {
                 return null;
             }
             else
@@ -359,22 +397,45 @@ namespace OrchidCavalry.Domain.Quests
         }
 
         /// <summary>
-        /// Whether The Dryad Express has already cut this quest's countdown.  It only does so once per quest
+        /// Assign a character to one of this quest's slots.  Only allowed during prep, before the quest has started
         /// </summary>
-        public bool HasDryadExpressSpedUp { get; set; } = false;
+        /// <returns>Whether the character was assigned</returns>
+        public bool AssignCharacter(QuestCharacterSlot characterSlot, Character character)
+        {
+            if (this.HasStarted)
+            {
+                return false;
+            }
+
+            characterSlot.AssignCharacter(character);
+            return true;
+        }
 
         /// <summary>
-        /// Assign a character to one of this quest's slots.  The first time The Dryad Express's pilot is assigned to this quest,
-        /// its countdown drops by 1 (never below 0)
+        /// Prep is over: the quest starts and its characters are locked in.
+        /// If The Dryad Express's pilot is on the quest, its time to resolution drops by 1 (never below 0)
         /// </summary>
-        public void AssignCharacter(QuestCharacterSlot characterSlot, Character character)
+        public void Start()
         {
-            characterSlot.AssignCharacter(character);
+            this.HasStarted = true;
 
-            if (!this.HasDryadExpressSpedUp && character.Vehicles.Any(x => x.Id == FixedVehicles.DryadExpressId))
+            if (this.GetFilledCharacterSlots().Any(x => x.Character!.Vehicles.Any(y => y.Id == FixedVehicles.DryadExpressId)))
             {
-                this.HasDryadExpressSpedUp = true;
-                this.Expiration = Math.Max(this.Expiration - 1, 0);
+                this.ResolutionTime = Math.Max(this.ResolutionTime - 1, 0);
+            }
+        }
+
+        /// <summary>
+        /// Whether the character is on this quest after it has started (locked in)
+        /// </summary>
+        public bool IsCharacterLockedIn(Character character) =>
+            this.HasStarted && this.GetFilledCharacterSlots().Any(x => x.Character!.Id == character.Id);
+
+        private void UnassignAllCharacters()
+        {
+            foreach (var slot in this.CharacterSlots)
+            {
+                slot.UnassignCharacter();
             }
         }
 

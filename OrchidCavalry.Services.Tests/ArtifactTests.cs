@@ -7,7 +7,7 @@ namespace OrchidCavalry.Services.Tests
 {
     public class ArtifactTests
     {
-        private class ArtifactQuest(string cityName) : Quest("Artifact Quest", "A test quest", 0, 1, 2, cityName)
+        private class ArtifactQuest(string cityName) : Quest("Artifact Quest", "A test quest", 0, 0, 1, 2, cityName)
         {
             public override Task<string?> EvaluateFailStateAsync(Game game, IDiceRoller diceRoller) => Task.FromResult<string?>(null);
 
@@ -28,7 +28,7 @@ namespace OrchidCavalry.Services.Tests
             character.UpdateCharacterSkillValue(Skill.Melee, 4);
             game.AddCharacter(character);
 
-            var quest = new ArtifactQuest("TestCity");
+            var quest = new ArtifactQuest("TestCity") { HasStarted = true };
             game.AddQuest(quest);
             quest.CharacterSlots[0].AssignCharacter(character);
 

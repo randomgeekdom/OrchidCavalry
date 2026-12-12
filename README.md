@@ -29,7 +29,7 @@ This document describes only what exists in the code. It does not invent or desc
 - Name and an Orchid Cavalry reputation value.
 
 **Quests** (`Quest` abstract base; `MarauderQuest`, `MonsterQuest`, and unique quests)
-- Title, description, city, mandatory/optional character slots, expiration in turns, an artifact reward list, and skill-based resolutions.
+- Title, description, city, mandatory/optional character slots, a time to start (prep turns) and a time to resolution, an artifact reward list, and skill-based resolutions.
 - Resolving a quest rolls dice against character skills. Results can add titles, award a victory, modify city faction reputation, injure or kill characters, debilitate/enhance skills, or trigger a quest fail state.
 - Unresolved quests expire one turn at a time.
 

@@ -124,6 +124,33 @@
                         </VerticalStackLayout>
                     </Border>
                 </FlexLayout>
+
+                <Border>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource SectionTitle}" Text="CAVALRY INVENTORY" />
+                        <Label
+                            IsVisible="{Binding HasNoCavalryVehicles}"
+                            Style="{StaticResource MutedLabel}"
+                            Text="Empty" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding CavalryVehicles}" Spacing="10">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:InventoryItemViewModel">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Name}" TextColor="{StaticResource GoldBright}" />
+                                        <Label Style="{StaticResource MutedLabel}" Text="{Binding Description}" />
+                                        <Button
+                                            Margin="0,4,0,0"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DashboardViewModel}}, Path=GiveCavalryVehicleCommand, x:DataType=vm:DashboardViewModel}"
+                                            CommandParameter="{Binding .}"
+                                            HorizontalOptions="Start"
+                                            Style="{StaticResource GhostButton}"
+                                            Text="Give to…" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

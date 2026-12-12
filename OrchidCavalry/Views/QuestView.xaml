@@ -30,7 +30,7 @@
         <Grid
             Grid.Row="1"
             Padding="28,10,28,30"
-            RowDefinitions="Auto,Auto,Auto,*"
+            RowDefinitions="Auto,Auto,Auto,Auto,*"
             RowSpacing="18">
 
             <Border Grid.Row="0">
@@ -47,10 +47,15 @@
 
             <Label
                 Grid.Row="2"
+                Text="{Binding TimerText}"
+                TextColor="{StaticResource GoldBright}" />
+
+            <Label
+                Grid.Row="3"
                 Style="{StaticResource SectionTitle}"
                 Text="ASSIGNED CHARACTERS" />
 
-            <Border Grid.Row="3" Padding="10">
+            <Border Grid.Row="4" Padding="10">
                 <ListView
                     BackgroundColor="Transparent"
                     HasUnevenRows="True"

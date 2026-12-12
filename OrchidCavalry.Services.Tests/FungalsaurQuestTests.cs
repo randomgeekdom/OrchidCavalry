@@ -21,7 +21,7 @@ namespace OrchidCavalry.Services.Tests
             second.UpdateCharacterSkillValue(Skill.Aura, 3);
             game.AddCharacter(second);
 
-            var quest = new FungalsaurQuest("TestCity") { Expiration = 0 };
+            var quest = new FungalsaurQuest("TestCity") { HasStarted = true, ResolutionTime = 0 };
             game.AddQuest(quest);
             quest.CharacterSlots[0].AssignCharacter(first);
             quest.CharacterSlots[1].AssignCharacter(second);

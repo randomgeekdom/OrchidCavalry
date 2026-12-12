@@ -1,4 +1,5 @@
 using OrchidCavalry.Domain;
+using OrchidCavalry.Services;
 using OrchidCavalry.ViewModels;
 
 namespace OrchidCavalry.Popups;
@@ -10,9 +11,9 @@ public partial class CharacterView : ContentPage
         InitializeComponent();
     }
 
-    internal void LoadViewModel(Character character)
+    internal void LoadViewModel(Character character, Game game, IChoicePopupService choicePopupService)
     {
-        this.BindingContext = new CharacterViewModel(character);
+        this.BindingContext = new CharacterViewModel(character, game, choicePopupService, this.Navigation);
     }
 
     private async void OnBackClicked(object sender, EventArgs e)

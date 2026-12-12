@@ -18,7 +18,8 @@ namespace OrchidCavalry.Services.Tests
             game.AddCharacter(character);
 
             var quest = MonsterQuest.Create("Goblin", "TestCity");
-            quest.Expiration = 0;
+            quest.HasStarted = true;
+            quest.ResolutionTime = 0;
             game.AddQuest(quest);
             quest.CharacterSlots[0].AssignCharacter(character);
 
@@ -78,7 +79,8 @@ namespace OrchidCavalry.Services.Tests
         {
             var (game, faction, city, character, quest) = Arrange();
             // Expire the quest timer.
-            quest.Expiration = 0;
+            quest.HasStarted = true;
+            quest.ResolutionTime = 0;
             // First call ticks expiration path? Actually Expiration > 0 check uses Expiration--; here 0 so enters else.
             // Force no filled slots to skip resolution loop.
             quest.CharacterSlots[0].UnassignCharacter();

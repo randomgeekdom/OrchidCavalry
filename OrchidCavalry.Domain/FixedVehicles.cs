@@ -9,9 +9,9 @@ namespace OrchidCavalry.Domain
 
         /// <summary>
         /// The Dryad Express, an airship.  Mark Caller brings it when he joins.
-        /// The first time its pilot is assigned to a quest, the quest's countdown drops by 1 (see Quest.AssignCharacter)
+        /// When a quest starts with its pilot on it, the quest's time to resolution drops by 1 (see Quest.Start)
         /// </summary>
         public static Vehicle CreateDryadExpress() =>
-            new("The Dryad Express", "An airship. When the pilot is first assigned to a quest, the quest's countdown drops by 1.") { Id = DryadExpressId };
+            new("The Dryad Express", "An airship. When a quest starts with the pilot on it, the quest resolves 1 turn sooner.") { Id = DryadExpressId };
     }
 }

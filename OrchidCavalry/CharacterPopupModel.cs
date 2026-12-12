@@ -11,5 +11,6 @@ namespace OrchidCavalry
     {
         public INavigation Navigation { get; set; }
         public Character Character { get; set; }
+        public Game Game { get; set; }
     }
 }

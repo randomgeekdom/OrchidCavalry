@@ -11,7 +11,7 @@ namespace OrchidCavalry.Domain.Quests.Unique
         /// </summary>
         public static readonly Guid QuestId = new("aca05b6e-419f-4c5e-9c1b-3e21562560e2");
 
-        public FungalsaurQuest(string cityName) : base("Seeking the Mushroom Monster", $"A wildlife expert in the city of {cityName} has been on the search for an ancient mushroom creature thought to be extinct.", 7, 2, 7, cityName)
+        public FungalsaurQuest(string cityName) : base("Seeking the Mushroom Monster", $"A wildlife expert in the city of {cityName} has been on the search for an ancient mushroom creature thought to be extinct.", 7, 2, 2, 7, cityName)
         {
             this.Id = QuestId;
 

@@ -10,7 +10,7 @@ namespace OrchidCavalry.Domain.Quests.Unique
         /// </summary>
         public static readonly Guid QuestId = new("1cee8450-d640-45b9-9db5-78a4437b7a68");
 
-        public BitzDenniganQuest(string cityName) : base("The Trial of Bitz Dennigan", $"Bitz Dennigan, an ex-priestess, has been charged with murder in the city of {cityName}.", 6, 1, 1, cityName)
+        public BitzDenniganQuest(string cityName) : base("The Trial of Bitz Dennigan", $"Bitz Dennigan, an ex-priestess, has been charged with murder in the city of {cityName}.", 6, 2, 1, 1, cityName)
         {
             this.Id = QuestId;
 

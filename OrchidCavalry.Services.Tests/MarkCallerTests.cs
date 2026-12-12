@@ -8,7 +8,7 @@ namespace OrchidCavalry.Services.Tests
 {
     public class MarkCallerTests
     {
-        private class CountdownQuest(int expiration) : Quest("Countdown Quest", "A test quest", expiration, 1, 3, "TestCity")
+        private class CountdownQuest(int expiration, int resolutionTime = 0) : Quest("Countdown Quest", "A test quest", expiration, resolutionTime, 1, 3, "TestCity")
         {
             public override Task<string?> EvaluateFailStateAsync(Game game, IDiceRoller diceRoller) => Task.FromResult<string?>(null);
 
@@ -66,7 +66,7 @@ namespace OrchidCavalry.Services.Tests
             var vehicle = Assert.Single(character.Vehicles);
             Assert.Equal(FixedVehicles.DryadExpressId, vehicle.Id);
             Assert.Equal("The Dryad Express", vehicle.Name);
-            Assert.Equal("An airship. When the pilot is first assigned to a quest, the quest's countdown drops by 1.", vehicle.Description);
+            Assert.Equal("An airship. When a quest starts with the pilot on it, the quest resolves 1 turn sooner.", vehicle.Description);
             Assert.Empty(character.Artifacts);
         }
 
@@ -100,121 +100,102 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Fact]
-        public void AssigningPilot_CutsCountdownByOne()
+        public void QuestStartingWithPilot_CutsResolutionTimeByOne()
         {
-            var quest = new CountdownQuest(3);
-
+            var quest = new CountdownQuest(3, 2);
             quest.AssignCharacter(quest.CharacterSlots[0], MarkCaller.Create());
 
-            Assert.Equal(2, quest.Expiration);
-        }
+            quest.Start();
 
-        [Fact]
-        public void AssigningNonPilot_DoesNotCutCountdown()
-        {
-            var quest = new CountdownQuest(3);
-
-            quest.AssignCharacter(quest.CharacterSlots[0], new Character("Plain", "Member"));
-
+            Assert.Equal(1, quest.ResolutionTime);
             Assert.Equal(3, quest.Expiration);
         }
 
         [Fact]
-        public void ReassigningPilot_OnlyCutsOncePerQuest()
+        public void AssigningPilot_DoesNotCutAnything()
         {
-            var quest = new CountdownQuest(3);
-            var mark = MarkCaller.Create();
-
-            quest.AssignCharacter(quest.CharacterSlots[0], mark);
-            quest.CharacterSlots[0].UnassignCharacter();
-            quest.AssignCharacter(quest.CharacterSlots[1], mark);
-
-            Assert.Equal(2, quest.Expiration);
-        }
-
-        [Fact]
-        public void NewPilot_DoesNotCutAgainOnSameQuest()
-        {
-            var quest = new CountdownQuest(3);
-            var mark = MarkCaller.Create();
-            var heir = new Character("New", "Pilot");
-
-            quest.AssignCharacter(quest.CharacterSlots[0], mark);
-            quest.CharacterSlots[0].UnassignCharacter();
-            heir.AddVehicle(mark.Vehicles.Single());
-            mark.Vehicles.Clear();
-            quest.AssignCharacter(quest.CharacterSlots[1], heir);
-
-            Assert.Equal(2, quest.Expiration);
-        }
-
-        [Fact]
-        public void AssigningPilot_AtZero_DoesNothing()
-        {
-            var quest = new CountdownQuest(0);
+            var quest = new CountdownQuest(3, 2);
 
             quest.AssignCharacter(quest.CharacterSlots[0], MarkCaller.Create());
 
-            Assert.Equal(0, quest.Expiration);
+            Assert.Equal(3, quest.Expiration);
+            Assert.Equal(2, quest.ResolutionTime);
         }
 
         [Fact]
-        public void PilotDeath_AirshipGoesToHighestTinker()
+        public void QuestStartingWithoutPilot_DoesNotCutResolutionTime()
+        {
+            var quest = new CountdownQuest(3, 2);
+            quest.AssignCharacter(quest.CharacterSlots[0], new Character("Plain", "Member"));
+
+            quest.Start();
+
+            Assert.Equal(2, quest.ResolutionTime);
+        }
+
+        [Fact]
+        public void PilotSwappedOutBeforeStart_NoCut()
+        {
+            var quest = new CountdownQuest(3, 2);
+            var mark = MarkCaller.Create();
+            quest.AssignCharacter(quest.CharacterSlots[0], mark);
+            quest.AssignCharacter(quest.CharacterSlots[0], new Character("Plain", "Member"));
+
+            quest.Start();
+
+            Assert.Equal(2, quest.ResolutionTime);
+        }
+
+        [Fact]
+        public void VehicleGivenToAssignedCharacterDuringPrep_CutsAtStart()
         {
             var game = new Game();
             var mark = MarkCaller.Create();
-            var low = new Character("Low", "Tinker");
-            low.UpdateCharacterSkillValue(Skill.Tinker, 1);
-            var high = new Character("High", "Tinker");
-            high.UpdateCharacterSkillValue(Skill.Tinker, 2);
+            var member = new Character("Plain", "Member");
             game.AddCharacter(mark);
-            game.AddCharacter(low);
-            game.AddCharacter(high);
+            game.AddCharacter(member);
+            var quest = new CountdownQuest(3, 2);
+            game.AddQuest(quest);
+            quest.AssignCharacter(quest.CharacterSlots[0], member);
+
+            Assert.True(game.GiveVehicle(mark.Vehicles.Single(), member));
+            quest.Start();
+
+            Assert.Equal(1, quest.ResolutionTime);
+        }
+
+        [Fact]
+        public void QuestStartingWithPilot_AtZero_DoesNothing()
+        {
+            var quest = new CountdownQuest(3, 0);
+            quest.AssignCharacter(quest.CharacterSlots[0], MarkCaller.Create());
+
+            quest.Start();
+
+            Assert.Equal(0, quest.ResolutionTime);
+        }
+
+        [Fact]
+        public void DryadExpress_DescriptionNamesThePilot()
+        {
+            Assert.Equal("An airship. When a quest starts with the pilot on it, the quest resolves 1 turn sooner.", FixedVehicles.CreateDryadExpress().Description);
+        }
+
+        [Fact]
+        public void PilotDeath_AirshipGoesToCavalryInventory()
+        {
+            var game = new Game();
+            var mark = MarkCaller.Create();
+            var tinkerer = new Character("High", "Tinker");
+            tinkerer.UpdateCharacterSkillValue(Skill.Tinker, 6);
+            game.AddCharacter(mark);
+            game.AddCharacter(tinkerer);
 
             game.KillCharacter(mark);
 
-            Assert.Equal(FixedVehicles.DryadExpressId, Assert.Single(high.Vehicles).Id);
-            Assert.Empty(low.Vehicles);
+            Assert.Equal(FixedVehicles.DryadExpressId, Assert.Single(game.CavalryVehicles).Id);
+            Assert.Empty(tinkerer.Vehicles);
             Assert.Empty(game.LostVehicles);
-        }
-
-        [Fact]
-        public void PilotDeath_TinkerTie_GoesToHighestRank()
-        {
-            var game = new Game();
-            var mark = MarkCaller.Create();
-            var recruit = new Character("Green", "Recruit");
-            recruit.UpdateCharacterSkillValue(Skill.Tinker, 2);
-            var veteran = new Character("Old", "Veteran") { Victories = 20 };
-            veteran.UpdateCharacterSkillValue(Skill.Tinker, 2);
-            game.AddCharacter(mark);
-            game.AddCharacter(recruit);
-            game.AddCharacter(veteran);
-
-            game.KillCharacter(mark);
-
-            Assert.Single(veteran.Vehicles);
-            Assert.Empty(recruit.Vehicles);
-        }
-
-        [Fact]
-        public void PilotDeath_TinkerTie_CommanderOutranksEveryone()
-        {
-            var game = new Game();
-            var mark = MarkCaller.Create();
-            var general = new Character("Top", "General") { Victories = 1000 };
-            general.UpdateCharacterSkillValue(Skill.Tinker, 2);
-            var commander = new Character("The", "Commander");
-            commander.MakeCommander();
-            commander.UpdateCharacterSkillValue(Skill.Tinker, 2);
-            game.AddCharacter(mark);
-            game.AddCharacter(general);
-            game.AddCharacter(commander);
-
-            game.KillCharacter(mark);
-
-            Assert.Single(commander.Vehicles);
-            Assert.Empty(general.Vehicles);
         }
 
         [Fact]
@@ -227,8 +208,24 @@ namespace OrchidCavalry.Services.Tests
             game.KillCharacter(mark);
 
             Assert.Equal(FixedVehicles.DryadExpressId, Assert.Single(game.LostVehicles).Id);
+            Assert.Empty(game.CavalryVehicles);
             Assert.Empty(mark.Vehicles);
             Assert.Empty(game.Alerts);
+        }
+
+        [Fact]
+        public void LastMemberDies_CavalryVehiclesStay()
+        {
+            var game = new Game();
+            var member = new Character("Last", "Member");
+            game.AddCharacter(member);
+            var airship = FixedVehicles.CreateDryadExpress();
+            game.CavalryVehicles.Add(airship);
+
+            game.KillCharacter(member);
+
+            Assert.Single(game.CavalryVehicles);
+            Assert.Empty(game.LostVehicles);
         }
 
         [Fact]
@@ -241,14 +238,14 @@ namespace OrchidCavalry.Services.Tests
             var other = new Character("Other", "Member");
             game.AddCharacter(mark);
             game.AddCharacter(other);
-            var quest = new CountdownQuest(0);
+            var quest = new CountdownQuest(0) { HasStarted = true };
             game.AddQuest(quest);
             quest.CharacterSlots[0].AssignCharacter(mark);
 
             await quest.EvaluateQuestAsync(game, new FakeDiceRoller(DieResult.Catastrophe));
 
             Assert.DoesNotContain(mark, game.Characters);
-            Assert.Single(other.Vehicles);
+            Assert.Single(game.CavalryVehicles);
         }
 
         [Fact]

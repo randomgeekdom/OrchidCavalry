@@ -77,6 +77,11 @@ namespace OrchidCavalry.Domain
         public List<Artifact> LostArtifacts { get; set; } = [];
 
         /// <summary>
+        /// Vehicles the Cavalry holds with no pilot.  They do nothing until given to a character
+        /// </summary>
+        public List<Vehicle> CavalryVehicles { get; set; } = [];
+
+        /// <summary>
         /// Vehicles lost when no members remained to inherit them.  They are out in the world and can turn up again
         /// </summary>
         public List<Vehicle> LostVehicles { get; set; } = [];
@@ -220,8 +225,8 @@ namespace OrchidCavalry.Domain
         public int GetScore() => this.GetSuccessfulQuestCount() + this.GetTotalFactionReputation() + this.GetTotalVictories() + this.TurnCount;
 
         /// <summary>
-        /// Remove a dead character.  Their vehicles pass to the member with the highest Tinker (ties: highest rank, then random),
-        /// or are lost out into the world if no members remain
+        /// Remove a dead character.  Their vehicles go to the Cavalry's inventory,
+        /// or are lost out into the world if no members remain (vehicles already in the Cavalry's inventory stay)
         /// </summary>
         public void KillCharacter(Character character)
         {
@@ -231,21 +236,66 @@ namespace OrchidCavalry.Domain
             {
                 character.Vehicles.Remove(vehicle);
 
-                var heir = this.Characters
-                    .OrderByDescending(x => x.Skills.FirstOrDefault(y => y.Skill == Skill.Tinker)?.Value.Value ?? 0)
-                    .ThenByDescending(x => x.GetRankOrder())
-                    .ThenBy(x => Guid.NewGuid())
-                    .FirstOrDefault();
-
-                if (heir != null)
+                if (this.Characters.Count > 0)
                 {
-                    heir.AddVehicle(vehicle);
+                    this.CavalryVehicles.Add(vehicle);
                 }
                 else
                 {
                     this.LostVehicles.Add(vehicle);
                 }
             }
+        }
+
+        /// <summary>
+        /// Whether the character can give or take vehicles: not while they are on a quest that has started
+        /// </summary>
+        public bool CanCharacterMoveVehicles(Character character) => !this.Quests.Any(x => x.IsCharacterLockedIn(character));
+
+        /// <summary>
+        /// Take a vehicle from a character and keep it in the Cavalry's inventory
+        /// </summary>
+        /// <returns>Whether the vehicle was moved</returns>
+        public bool SendVehicleToCavalry(Character pilot, Vehicle vehicle)
+        {
+            if (!pilot.Vehicles.Contains(vehicle) || !this.CanCharacterMoveVehicles(pilot))
+            {
+                return false;
+            }
+
+            pilot.Vehicles.Remove(vehicle);
+            this.CavalryVehicles.Add(vehicle);
+            return true;
+        }
+
+        /// <summary>
+        /// Give a vehicle to a character, from the Cavalry's inventory or from another character
+        /// </summary>
+        /// <returns>Whether the vehicle was moved</returns>
+        public bool GiveVehicle(Vehicle vehicle, Character recipient)
+        {
+            if (!this.CanCharacterMoveVehicles(recipient))
+            {
+                return false;
+            }
+
+            var pilot = this.Characters.FirstOrDefault(x => x.Vehicles.Contains(vehicle));
+            if (pilot != null)
+            {
+                if (pilot == recipient || !this.CanCharacterMoveVehicles(pilot))
+                {
+                    return false;
+                }
+
+                pilot.Vehicles.Remove(vehicle);
+            }
+            else if (!this.CavalryVehicles.Remove(vehicle))
+            {
+                return false;
+            }
+
+            recipient.AddVehicle(vehicle);
+            return true;
         }
 
         /// <summary>

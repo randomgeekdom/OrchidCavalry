@@ -20,12 +20,12 @@ namespace OrchidCavalry.ViewModels
             this.Game = game;
             this.quest = game.Quests.First();
 
-            this.ChooseCharacterCommand = new AsyncRelayCommand<QuestCharacterSlot>(this.ChooseCharacterAsync);
+            this.ChooseCharacterCommand = new AsyncRelayCommand<QuestCharacterSlot>(this.ChooseCharacterAsync, _ => this.CanAssignCharacters);
         }
 
         public ObservableCollection<QuestCharacterSlot> CharacterSlots => new(this.Quest?.CharacterSlots ?? []);
 
-        public ICommand ChooseCharacterCommand { get; }
+        public AsyncRelayCommand<QuestCharacterSlot> ChooseCharacterCommand { get; }
 
         public Game Game { get; }
 
@@ -37,8 +37,25 @@ namespace OrchidCavalry.ViewModels
                 this.OnPropertyChanged(nameof(Quest));
                 this.OnPropertyChanged(nameof(Text));
                 this.OnPropertyChanged(nameof(CharacterSlots));
+                this.OnPropertyChanged(nameof(TimerText));
+                this.OnPropertyChanged(nameof(CanAssignCharacters));
+                this.ChooseCharacterCommand?.NotifyCanExecuteChanged();
             }
         }
+
+        /// <summary>
+        /// Characters can only be swapped in and out during prep, before the quest starts
+        /// </summary>
+        public bool CanAssignCharacters => !this.Quest.HasStarted;
+
+        /// <summary>
+        /// "Starts in N turns" during prep, then "Resolves in N turns" once the quest has started
+        /// </summary>
+        public string TimerText => this.Quest.HasStarted
+            ? $"Resolves in {FormatTurns(this.Quest.ResolutionTime)}"
+            : $"Starts in {FormatTurns(this.Quest.Expiration)}";
+
+        private static string FormatTurns(int turns) => turns == 1 ? "1 turn" : $"{turns} turns";
 
         public IEnumerable<Quest> Quests => this.Game?.Quests?.OrderBy(x => x.Title).ToList() ?? [];
         public ChoiceOptionViewModel SelectedOption { get; set; }
@@ -47,6 +64,11 @@ namespace OrchidCavalry.ViewModels
 
         public async Task ChooseCharacterAsync(QuestCharacterSlot questCharacterSlot)
         {
+            if (!this.CanAssignCharacters)
+            {
+                return;
+            }
+
             var choice = new Choice("Please Select a character", this.Game.Characters.Where(x => !x.IsDeployed).ToDictionary(x => x.Id, y => y.GetNameAndRank()));
 
             await this.choicePopupService.ShowAsync(choice, x =>

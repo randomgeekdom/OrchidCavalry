@@ -17,7 +17,8 @@ namespace OrchidCavalry.Services.Tests
             city.Population = 500;
 
             quest ??= MonsterQuest.Create("Goblin", "TestCity");
-            quest.Expiration = 0;
+            quest.HasStarted = true;
+            quest.ResolutionTime = 0;
             game.AddQuest(quest);
 
             var companions = new Character[companionCount];

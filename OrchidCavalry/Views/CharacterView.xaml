@@ -3,6 +3,7 @@
     x:Class="OrchidCavalry.Popups.CharacterView"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:OrchidCavalry.ViewModels"
     BackgroundColor="{StaticResource Night}"
     Shell.NavBarIsVisible="False">
 
@@ -59,6 +60,21 @@
                                     <VerticalStackLayout Spacing="2">
                                         <Label Text="{Binding Name}" TextColor="{StaticResource GoldBright}" />
                                         <Label Style="{StaticResource MutedLabel}" Text="{Binding Description}" />
+                                        <HorizontalStackLayout
+                                            Margin="0,4,0,0"
+                                            IsVisible="{Binding IsVehicle}"
+                                            Spacing="10">
+                                            <Button
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, Path=SendVehicleToCavalryCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Style="{StaticResource GhostButton}"
+                                                Text="Send to Cavalry" />
+                                            <Button
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, Path=GiveVehicleCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Style="{StaticResource GhostButton}"
+                                                Text="Give to…" />
+                                        </HorizontalStackLayout>
                                     </VerticalStackLayout>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>

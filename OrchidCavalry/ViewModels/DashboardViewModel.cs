@@ -42,6 +42,12 @@ namespace OrchidCavalry.ViewModels
         public bool AreQuestsAvailable => (game?.Quests?.Count ?? 0) > 0;
 
         /// <summary>
+        /// Every member of the Orchid Cavalry, highest rank first.  Each opens the member's character page
+        /// </summary>
+        public IEnumerable<Character> Members =>
+            this.Game?.Characters.OrderByDescending(x => x.GetRankOrder()).ThenBy(x => x.GetName()).ToList() ?? [];
+
+        /// <summary>
         /// The vehicles the Cavalry holds with no pilot
         /// </summary>
         public IEnumerable<InventoryItemViewModel> CavalryVehicles =>

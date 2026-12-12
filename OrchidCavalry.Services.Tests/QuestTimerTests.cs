@@ -3,6 +3,8 @@ using OrchidCavalry.Domain.Enumerations;
 using OrchidCavalry.Domain.Quests;
 using OrchidCavalry.Domain.Quests.Unique;
 using OrchidCavalry.Domain.Services;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace OrchidCavalry.Services.Tests
 {
@@ -127,6 +129,39 @@ namespace OrchidCavalry.Services.Tests
             Assert.False(quest.AssignCharacter(quest.CharacterSlots[1], other));
             Assert.Same(hero, quest.CharacterSlots[0].Character);
             Assert.Null(quest.CharacterSlots[1].Character);
+        }
+
+        [Fact]
+        public async Task QuestResolved_SurvivorsAreFreed()
+        {
+            var (game, hero) = Arrange();
+            var quest = new TimerQuest(1, 1);
+            game.AddQuest(quest);
+            quest.AssignCharacter(quest.CharacterSlots[0], hero);
+            quest.HasStarted = true;
+
+            await quest.EvaluateQuestAsync(game, new FakeDiceRoller(DieResult.PerfectSuccess));
+
+            Assert.DoesNotContain(quest, game.Quests);
+            Assert.False(hero.IsDeployed);
+            Assert.All(quest.CharacterSlots, x => Assert.Null(x.Character));
+        }
+
+        [Fact]
+        public void OldSave_QuestWithoutResolutionTime_GetsItsQuestsResolutionTime()
+        {
+            var game = new Game();
+            game.AddQuest(MonsterQuest.Create("Goblin", "TestCity"));
+            var settings = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.Auto };
+            var json = JObject.Parse(JsonConvert.SerializeObject(game, settings));
+            var questJson = (JObject)json["Quests"]![0]!;
+            questJson.Remove("ResolutionTime");
+            questJson.Remove("HasStarted");
+
+            var loaded = JsonConvert.DeserializeObject<Game>(json.ToString(), settings)!;
+
+            Assert.Equal(2, loaded.Quests.Single().ResolutionTime);
+            Assert.False(loaded.Quests.Single().HasStarted);
         }
 
         [Fact]

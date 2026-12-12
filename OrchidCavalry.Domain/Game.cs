@@ -248,6 +248,26 @@ namespace OrchidCavalry.Domain
         }
 
         /// <summary>
+        /// Brings fixed vehicles and artifacts in a loaded game up to date, so saves from older versions show current descriptions
+        /// </summary>
+        public void RefreshFixedContent()
+        {
+            var currentDryadExpress = FixedVehicles.CreateDryadExpress();
+            var vehicles = this.Characters.SelectMany(x => x.Vehicles).Concat(this.CavalryVehicles).Concat(this.LostVehicles);
+            foreach (var vehicle in vehicles.Where(x => x.Id == FixedVehicles.DryadExpressId))
+            {
+                vehicle.Description = currentDryadExpress.Description;
+            }
+
+            var currentBookOfDuress = FixedArtifacts.CreateBookOfDuress();
+            var artifacts = this.Characters.SelectMany(x => x.Artifacts).Concat(this.LostArtifacts);
+            foreach (var artifact in artifacts.Where(x => x.Id == FixedArtifacts.BookOfDuressId))
+            {
+                artifact.Description = currentBookOfDuress.Description;
+            }
+        }
+
+        /// <summary>
         /// Whether the character can give or take vehicles: not while they are on a quest that has started
         /// </summary>
         public bool CanCharacterMoveVehicles(Character character) => !this.Quests.Any(x => x.IsCharacterLockedIn(character));

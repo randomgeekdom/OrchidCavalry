@@ -127,6 +127,24 @@
 
                 <Border>
                     <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource SectionTitle}" Text="MEMBERS" />
+                        <FlexLayout BindableLayout.ItemsSource="{Binding Members}" Wrap="Wrap">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="m:Character">
+                                    <Button
+                                        Margin="0,0,10,6"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DashboardViewModel}}, Path=ShowCharacterPopupCommand, x:DataType=vm:DashboardViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        Style="{StaticResource GhostButton}"
+                                        Text="{Binding .}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border>
+                    <VerticalStackLayout Spacing="10">
                         <Label Style="{StaticResource SectionTitle}" Text="CAVALRY INVENTORY" />
                         <Label
                             IsVisible="{Binding HasNoCavalryVehicles}"

@@ -130,6 +130,9 @@ namespace OrchidCavalry.Domain.Quests
                     }
                 }
             }
+
+            // The quest is over: the survivors are free for other quests
+            this.UnassignAllCharacters();
             game.RemoveQuest(this, questSucceeded);
             return string.Join(" ", returnText);
         }

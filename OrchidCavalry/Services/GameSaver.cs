@@ -28,7 +28,9 @@ namespace OrchidCavalry.Services
             using (var stream = new StreamReader(filePath))
             {
                 var serializedData = await stream.ReadToEndAsync();
-                return JsonConvert.DeserializeObject<Game>(serializedData, this.serializerSettings);
+                var game = JsonConvert.DeserializeObject<Game>(serializedData, this.serializerSettings);
+                game?.RefreshFixedContent();
+                return game;
             }
         }
 

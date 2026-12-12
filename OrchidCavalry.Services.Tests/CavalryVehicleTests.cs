@@ -106,6 +106,21 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Fact]
+        public void RefreshFixedContent_UpdatesOldDescriptions()
+        {
+            var (game, mark, _, airship) = Arrange();
+            airship.Description = "An old description.";
+            var book = FixedArtifacts.CreateBookOfDuress();
+            book.Description = "";
+            game.LostArtifacts.Add(book);
+
+            game.RefreshFixedContent();
+
+            Assert.Equal(FixedVehicles.CreateDryadExpress().Description, airship.Description);
+            Assert.Equal(FixedArtifacts.CreateBookOfDuress().Description, book.Description);
+        }
+
+        [Fact]
         public void CavalryVehicles_SurviveSaveAndLoad()
         {
             var (game, mark, _, airship) = Arrange();

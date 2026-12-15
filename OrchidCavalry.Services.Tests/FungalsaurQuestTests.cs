@@ -48,6 +48,49 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Fact]
+        public async Task Kill_GivesSlayerOneDestiny()
+        {
+            var (game, faction, first, second, quest) = Arrange();
+            var dice = new FakeDiceRoller(DieResult.Success, DieResult.Success);
+
+            var result = await quest.EvaluateQuestAsync(game, dice);
+
+            Assert.Equal(1, (int)first.Skills.Single(x => x.Skill == Skill.Destiny).Value);
+            Assert.Contains("Hero One has been touched by the Fungalsaur's spores. Their Destiny grew by 1.", result);
+            Assert.DoesNotContain(second.Skills, x => x.Skill == Skill.Destiny);
+        }
+
+        [Fact]
+        public async Task Kill_WithDestinyAtMaximum_ReroutesPointToRandomSkill()
+        {
+            var (game, faction, first, second, quest) = Arrange();
+            first.UpdateCharacterSkillValue(Skill.Destiny, 6);
+            var dice = new FakeDiceRoller(DieResult.Success, DieResult.Success);
+            // Every skill but Destiny is available; index 0 is the first such skill in the enum.
+            var expectedSkill = Enum.GetValues<Skill>().First(x => x != Skill.Destiny);
+            int before = first.Skills.SingleOrDefault(x => x.Skill == expectedSkill)?.Value ?? 0;
+            dice.Numbers.Enqueue(0);
+
+            var result = await quest.EvaluateQuestAsync(game, dice);
+
+            Assert.Equal(6, (int)first.Skills.Single(x => x.Skill == Skill.Destiny).Value);
+            Assert.Equal(before + 1, (int)first.Skills.Single(x => x.Skill == expectedSkill).Value);
+            Assert.Contains($"Hero One has been touched by the Fungalsaur's spores. Their {expectedSkill} grew by 1.", result);
+        }
+
+        [Fact]
+        public async Task Tame_GivesNoMushroomPowers()
+        {
+            var (game, faction, first, second, quest) = Arrange();
+            var dice = new FakeDiceRoller(DieResult.Fail, DieResult.Success, DieResult.Fail, DieResult.Success);
+
+            var result = await quest.EvaluateQuestAsync(game, dice);
+
+            Assert.DoesNotContain("spores", result);
+            Assert.DoesNotContain(second.Skills, x => x.Skill == Skill.Destiny);
+        }
+
+        [Fact]
         public async Task Investigation_ThenTame_SelenaPancoastJoins()
         {
             var (game, faction, first, second, quest) = Arrange();

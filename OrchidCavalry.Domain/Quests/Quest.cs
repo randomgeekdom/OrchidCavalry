@@ -104,6 +104,11 @@ namespace OrchidCavalry.Domain.Quests
                         var (character, skill) = success.Value;
                         var resolution = this.GetQuestResolutions(game).Single(x => x.Skill == skill);
                         returnText.Add(resolution.SuccessText);
+                        var winnerText = resolution.WinnerAction?.Invoke(character, diceRoller);
+                        if (winnerText != null)
+                        {
+                            returnText.Add(winnerText);
+                        }
                         character.AddTitle(resolution.VictoryTitle);
                         character.AddVictory();
                         resolution.ExtraAction?.Invoke(diceRoller);

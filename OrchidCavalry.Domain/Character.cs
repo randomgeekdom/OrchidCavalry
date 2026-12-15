@@ -73,18 +73,45 @@ namespace OrchidCavalry.Domain
         {
             for (int i = 0; i < points; i++)
             {
-                var availableSkills = Enum.GetValues<Skill>()
-                    .Where(skill => (Skills.FirstOrDefault(x => x.Skill == skill)?.Value ?? 0) < MaximumSkillValue)
-                    .ToArray();
-                if (availableSkills.Length == 0)
+                if (AddPointToRandomSkill(diceRoller) == null)
                 {
                     return;
                 }
-
-                var skill = availableSkills[diceRoller.RollNumber(0, availableSkills.Length - 1)];
-                UpdateCharacterSkillValue(skill, 1);
             }
         }
+
+        /// <summary>
+        /// Give the character one point in the given skill.  If that skill is already at the maximum of 6,
+        /// the point goes to a random other skill instead (like <see cref="AddRandomSkillPoints"/>).
+        /// </summary>
+        /// <returns>The skill that received the point, or null if every skill is at the maximum</returns>
+        public Skill? AddSkillPoint(Skill skill, IDiceRoller diceRoller)
+        {
+            if (GetSkillValue(skill) < MaximumSkillValue)
+            {
+                UpdateCharacterSkillValue(skill, 1);
+                return skill;
+            }
+
+            return AddPointToRandomSkill(diceRoller);
+        }
+
+        private Skill? AddPointToRandomSkill(IDiceRoller diceRoller)
+        {
+            var availableSkills = Enum.GetValues<Skill>()
+                .Where(skill => GetSkillValue(skill) < MaximumSkillValue)
+                .ToArray();
+            if (availableSkills.Length == 0)
+            {
+                return null;
+            }
+
+            var skill = availableSkills[diceRoller.RollNumber(0, availableSkills.Length - 1)];
+            UpdateCharacterSkillValue(skill, 1);
+            return skill;
+        }
+
+        private int GetSkillValue(Skill skill) => Skills.FirstOrDefault(x => x.Skill == skill)?.Value ?? 0;
 
         public void DebilitateRandomCharacterSkill()
         {

@@ -44,10 +44,19 @@ namespace OrchidCavalry.Domain.Quests.Unique
         public override List<QuestResolution> GetQuestResolutions(Game game)
         {
             return [
-                new QuestResolution(Skill.Melee, $"The Fungalsaur has been slain in the wilds near {this.CityName} thanks to the Orchid Cavalry.", "Fungalsaur Slayer"),
-                new QuestResolution(Skill.Target, $"The Fungalsaur has been slain in the wilds near {this.CityName} thanks to the Orchid Cavalry.", "Fungalsaur Slayer"),
+                new QuestResolution(Skill.Melee, $"The Fungalsaur has been slain in the wilds near {this.CityName} thanks to the Orchid Cavalry.", "Fungalsaur Slayer", winnerAction: GrantMushroomPowers),
+                new QuestResolution(Skill.Target, $"The Fungalsaur has been slain in the wilds near {this.CityName} thanks to the Orchid Cavalry.", "Fungalsaur Slayer", winnerAction: GrantMushroomPowers),
                 new QuestResolution(Skill.Aura, $"The ancient Fungalsaur has been tamed in the wilds near {this.CityName} thanks to the Orchid Cavalry.", "Fungalsaur Whisperer", 1, _ => game.AddCharacter(SelenaPancoastCharacter))
                 ];
+        }
+
+        /// <summary>
+        /// Mushroom powers: the slayer gains +1 Destiny, rerouted to a random other skill if Destiny is already at the maximum
+        /// </summary>
+        private static string? GrantMushroomPowers(Character slayer, IDiceRoller diceRoller)
+        {
+            var skill = slayer.AddSkillPoint(Skill.Destiny, diceRoller);
+            return skill == null ? null : $"{slayer.GetName()} has been touched by the Fungalsaur's spores. Their {skill} grew by 1.";
         }
     }
 }

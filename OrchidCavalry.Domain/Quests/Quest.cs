@@ -112,7 +112,11 @@ namespace OrchidCavalry.Domain.Quests
                         character.AddTitle(resolution.VictoryTitle);
                         character.AddVictory();
                         resolution.ExtraAction?.Invoke(diceRoller);
-                        game.AddToFactionReputation(city.RulingFactionId, resolution.CityReputationModifier);
+                        if (resolution.CityReputationModifier != 0)
+                        {
+                            // With co-rulers, one of them is picked at random
+                            game.AddToFactionReputation(city.GetRandomRulerId(diceRoller), resolution.CityReputationModifier);
+                        }
 
                         returnText.Add($"Special kudos to {character.GetNameAndRank()}");
 
@@ -141,6 +145,13 @@ namespace OrchidCavalry.Domain.Quests
             game.RemoveQuest(this, questSucceeded);
             return string.Join(" ", returnText);
         }
+
+        private readonly List<DieResult> questRolls = [];
+
+        /// <summary>
+        /// The party's quest rolls made while the quest resolved
+        /// </summary>
+        protected IReadOnlyList<DieResult> QuestRolls => this.questRolls;
 
         /// <summary>
         /// Stages that must succeed before the quest's resolutions are rolled.  Returns false if the quest failed during them.
@@ -185,6 +196,7 @@ namespace OrchidCavalry.Domain.Quests
                     }
 
                     var result = diceRoller.Roll(highestSkill.Value, highestSkill.IsDebilitated, highestSkill.IsEnhanced);
+                    this.questRolls.Add(result);
 
                     this.ApplyRollConsequences(game, diceRoller, returnText, characterSlot, highestSkill, result);
 

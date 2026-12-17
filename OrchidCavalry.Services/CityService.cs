@@ -1,4 +1,5 @@
 ﻿using OrchidCavalry.Domain;
+using OrchidCavalry.Domain.Quests.FactionQuests;
 using Rollbard.Library.Rollers.Interfaces;
 
 namespace OrchidCavalry.Services
@@ -27,11 +28,55 @@ namespace OrchidCavalry.Services
 
                     var faction = factionIndex >= factionCount ? game.AddFaction(factionRoller.Get()) : factions[factionIndex];
 
-                    return game.AddNewCity(this.nameRoller.Get(), faction.Id, this.biomeRoller.Get());
+                    return this.FoundCity(game, faction.Id);
                 }
                 else
                 {
                     return cities[randomIndex];
+                }
+            });
+        }
+
+        /// <summary>
+        /// Found a new city: its ruler holds 90% and 10 other factions 1% each.
+        /// The others are existing factions picked at random (any listed in <paramref name="requiredOtherFactionIds"/> first), with new ones generated if there aren't enough
+        /// </summary>
+        private City FoundCity(Game game, Guid rulingFactionId, IEnumerable<Guid>? requiredOtherFactionIds = null)
+        {
+            var others = (requiredOtherFactionIds ?? []).Where(x => x != rulingFactionId).Distinct().Take(City.FoundingOtherFactionCount).ToList();
+
+            var candidates = game.Factions.Select(x => x.Id).Where(x => x != rulingFactionId && !others.Contains(x)).OrderBy(x => this.random.Next()).ToList();
+            others.AddRange(candidates.Take(City.FoundingOtherFactionCount - others.Count));
+
+            // Rolled names can repeat, so give up after enough attempts rather than loop forever
+            for (var attempt = 0; attempt < 100 && others.Count < City.FoundingOtherFactionCount; attempt++)
+            {
+                others.Add(game.GetOrAddFactionByName(this.factionRoller.Get()));
+                others = others.Distinct().Where(x => x != rulingFactionId).ToList();
+            }
+
+            return game.AddNewCity(this.nameRoller.Get(), rulingFactionId, this.biomeRoller.Get(), others);
+        }
+
+        public async Task ReplaceDestroyedExpeditionCitiesAsync(Game game)
+        {
+            await Task.Run(() =>
+            {
+                var orphanedGroups = game.Quests.OfType<ArchaeologicalExpeditionQuest>()
+                    .Where(x => !game.Cities.Any(y => y.Name == x.CityName))
+                    .GroupBy(x => x.CityName)
+                    .ToList();
+
+                foreach (var orphaned in orphanedGroups)
+                {
+                    // The first expedition's sponsor rules the new city; any other sponsors are among its factions
+                    var expeditions = orphaned.ToList();
+                    var city = this.FoundCity(game, expeditions[0].SponsorFactionId, expeditions.Skip(1).Select(x => x.SponsorFactionId));
+
+                    foreach (var expedition in expeditions)
+                    {
+                        expedition.MoveToCity(city.Name);
+                    }
                 }
             });
         }

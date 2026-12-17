@@ -1,6 +1,7 @@
 ﻿using OrchidCavalry.Domain;
 using OrchidCavalry.Domain.Enumerations;
 using OrchidCavalry.Domain.Quests;
+using OrchidCavalry.Domain.Quests.FactionQuests;
 using OrchidCavalry.Domain.Services;
 
 namespace OrchidCavalry.Domain
@@ -139,11 +140,35 @@ namespace OrchidCavalry.Domain
             return character;
         }
 
-        public City AddNewCity(string name, Guid rulingFactionId, string biome)
+        /// <summary>
+        /// Found a city.  With no other factions the ruler holds all of it; otherwise the ruler holds 90% and each other faction 1%
+        /// </summary>
+        public City AddNewCity(string name, Guid rulingFactionId, string biome, IEnumerable<Guid>? otherFactionIds = null)
         {
             var city = new City(name, rulingFactionId, biome);
+            var others = otherFactionIds?.Where(x => x != rulingFactionId).Distinct().ToList() ?? [];
+            if (others.Count > 0)
+            {
+                city.FactionControls.Single().Control = City.FoundingRulerControl;
+                city.FactionControls.AddRange(others.Select(x => new FactionControl(x, City.FoundingOtherFactionControl)));
+            }
+
             this.Cities.Add(city);
             return city;
+        }
+
+        /// <summary>
+        /// Lost locations already found.  They are never findable again
+        /// </summary>
+        public List<Guid> FoundLostLocationIds { get; set; } = [];
+
+        /// <summary>
+        /// The lost locations an expedition can still look for: not yet found, and not already sought by an active expedition
+        /// </summary>
+        public List<LostLocation> GetFindableLostLocations()
+        {
+            var sought = this.Quests.OfType<ArchaeologicalExpeditionQuest>().Select(x => x.LostLocationId).ToList();
+            return FixedLostLocations.CreateAll().Where(x => !this.FoundLostLocationIds.Contains(x.Id) && !sought.Contains(x.Id)).ToList();
         }
 
         public void AddQuest(Quest quest)

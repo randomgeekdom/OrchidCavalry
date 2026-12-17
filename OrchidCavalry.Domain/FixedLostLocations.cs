@@ -1,0 +1,24 @@
+using OrchidCavalry.Domain.Enumerations;
+
+namespace OrchidCavalry.Domain
+{
+    /// <summary>
+    /// Every lost location an archaeological expedition can find
+    /// </summary>
+    public static class FixedLostLocations
+    {
+        public static readonly Guid DiamondRoadId = new("8d3f6b21-5c47-4a9e-b0d8-2e71f4a6c935");
+
+        public static LostLocation CreateDiamondRoad() => new(
+            DiamondRoadId,
+            "The Diamond Road",
+            "In the era of the ancient King Bronchus, he had a road erected of brilliant stone from the capital city to the palace.  Not made of real diamond, of course.",
+            Skill.Brawn,
+            reputationBoost: 5,
+            controlBoost: 5);
+
+        public static List<LostLocation> CreateAll() => [CreateDiamondRoad()];
+
+        public static LostLocation Create(Guid id) => CreateAll().Single(x => x.Id == id);
+    }
+}

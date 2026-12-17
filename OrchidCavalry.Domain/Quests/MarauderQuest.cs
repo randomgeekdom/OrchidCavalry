@@ -12,6 +12,9 @@ namespace OrchidCavalry.Domain.Quests
         public string BandLeaderName { get; set; } = bandLeaderName;
         public string BandName { get; set; } = bandName;
 
+        public const int TakeoverMinimumControl = 51;
+        public const int TakeoverMaximumControl = 70;
+
         /// <summary>
         /// Create a marauder quest
         /// </summary>
@@ -32,7 +35,8 @@ namespace OrchidCavalry.Domain.Quests
                 var currentPopulation = city.Population;
                 var newPopulation = currentPopulation;
 
-                var rulingFactionId = city.RulingFactionId;
+                // With co-rulers, one of them is picked at random to lose the reputation
+                var rulingFactionId = city.GetRandomRulerId(diceRoller);
                 var reputationLost = 0;
 
                 var maraudingComplete = false;
@@ -56,7 +60,10 @@ namespace OrchidCavalry.Domain.Quests
                     if (result == DieResult.Catastrophe && !PsychariumOutpost.IsOutpost(city))
                     {
                         returnText.Add($"The band of marauders known as {BandName} have taken control of the city of {CityName}.");
-                        game.GetCityByName(CityName).RulingFactionId = game.GetOrAddFactionByName(BandName);
+                        // Killing all who stand in their way, the band takes 51-70% control, a point at a time from random factions
+                        var bandId = game.GetOrAddFactionByName(BandName);
+                        var share = diceRoller.RollNumber(TakeoverMinimumControl, TakeoverMaximumControl);
+                        city.GainControl(bandId, Math.Max(share - city.GetControl(bandId), 0), diceRoller);
                         break;
                     }
 

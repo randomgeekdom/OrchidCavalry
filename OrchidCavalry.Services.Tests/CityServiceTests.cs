@@ -58,7 +58,7 @@ namespace OrchidCavalry.Services.Tests
             {
                 var city = await service.GetUnthreatenedRandomCityAsync(game);
 
-                Assert.Contains(game.Factions, x => x.Id == city.RulingFactionId);
+                Assert.Contains(game.Factions, x => x.Id == Assert.Single(city.GetRulerIds()));
             }
 
             Assert.True(game.Factions.Count < 51, $"A new faction was added for every city ({game.Factions.Count} factions).");

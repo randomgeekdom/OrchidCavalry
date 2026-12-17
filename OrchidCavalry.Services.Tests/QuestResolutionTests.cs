@@ -107,7 +107,7 @@ namespace OrchidCavalry.Services.Tests
 
             Assert.Contains("taken control", result);
             var bandFaction = Assert.Single(game.Factions, x => x.Name == "Red Riders");
-            Assert.Equal(bandFaction.Id, city.RulingFactionId);
+            Assert.True(city.IsRuler(bandFaction.Id));
         }
     }
 }

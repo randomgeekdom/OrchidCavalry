@@ -32,7 +32,8 @@ namespace OrchidCavalry.Domain.Quests
                 var currentPopulation = city.Population;
                 var newPopulation = currentPopulation;
 
-                var rulingFactionId = city.RulingFactionId;
+                // With co-rulers, one of them is picked at random to lose the reputation
+                var rulingFactionId = city.GetRandomRulerId(diceRoller);
                 var reputationLost = 0;
 
                 var monsterRampageComplete = false;

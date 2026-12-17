@@ -40,6 +40,9 @@ namespace OrchidCavalry.Services
                 {
                     game.AddAlert("Quest Ended", alert);
                 }
+
+                // A destroyed city with an expedition near it is replaced by a newly founded one
+                await this.cityService.ReplaceDestroyedExpeditionCitiesAsync(game);
             }
 
             FatherSamson.JoinIfReady(game);

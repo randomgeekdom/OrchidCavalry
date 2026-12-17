@@ -49,6 +49,8 @@ namespace OrchidCavalry.Services.Tests
         public Task<City> GetUnthreatenedRandomCityAsync(Game game) => throw new NotSupportedException();
 
         public Task IncreasePopulationAsync(IEnumerable<City> cities) => Task.CompletedTask;
+
+        public Task ReplaceDestroyedExpeditionCitiesAsync(Game game) => Task.CompletedTask;
     }
 
     internal class StubCharacterService : ICharacterService

@@ -40,6 +40,38 @@
                                     <Label Style="{StaticResource MutedLabel}" Text="Biome" />
                                     <Label Grid.Column="1" Text="{Binding Biome}" />
                                 </Grid>
+                                <Label
+                                    Margin="0,8,0,0"
+                                    Style="{StaticResource SectionTitle}"
+                                    Text="CONTROL" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Factions}" Spacing="2">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                                                <Label Text="{Binding Name}" />
+                                                <Label Grid.Column="1" Style="{StaticResource MutedLabel}" Text="{Binding ControlText}" />
+                                                <Label Grid.Column="2" Style="{StaticResource MutedLabel}" Text="{Binding RulerLabel}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                                <Label
+                                    Margin="0,8,0,0"
+                                    IsVisible="{Binding HasLandmarks}"
+                                    Style="{StaticResource SectionTitle}"
+                                    Text="LANDMARKS" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Landmarks}" Spacing="4">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button
+                                                Clicked="OnLandmarkClicked"
+                                                HorizontalOptions="Start"
+                                                Style="{StaticResource GhostButton}"
+                                                Text="{Binding Name}"
+                                                ToolTipProperties.Text="{Binding Description}" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
                             </VerticalStackLayout>
                             <VerticalStackLayout
                                 Grid.Column="1"

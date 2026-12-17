@@ -91,7 +91,7 @@ namespace OrchidCavalry.Services.Tests
 
             Assert.Equal(8, faction.OrchidCavalryReputation);
             var band = Assert.Single(game.Factions, x => x.Name == "Red Riders");
-            Assert.Equal(band.Id, city.RulingFactionId);
+            Assert.True(city.IsRuler(band.Id));
             Assert.Equal(0, band.OrchidCavalryReputation);
             Assert.Contains("The Orchid Cavalry's reputation with CityFaction fell by 2.", result);
         }

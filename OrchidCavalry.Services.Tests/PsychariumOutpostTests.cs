@@ -22,7 +22,8 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal("Psycharium Outpost", outpost.Name);
             Assert.Equal("Jungle", outpost.Biome);
             Assert.Equal(25, outpost.Population);
-            Assert.Equal(blastLegion.Id, outpost.RulingFactionId);
+            Assert.Equal([blastLegion.Id], outpost.GetRulerIds());
+            Assert.Equal(100, outpost.GetControl(blastLegion.Id));
             Assert.Equal("Blast Legion", blastLegion.Name);
             Assert.Equal(100, blastLegion.OrchidCavalryReputation);
         }
@@ -82,7 +83,8 @@ namespace OrchidCavalry.Services.Tests
 
             var result = await MarauderQuest.Create("Red Riders", "Bold Leader", PsychariumOutpost.Name).EvaluateFailStateAsync(game, dice);
 
-            Assert.Equal(blastLegion.Id, outpost.RulingFactionId);
+            Assert.Equal([blastLegion.Id], outpost.GetRulerIds());
+            Assert.Equal(100, outpost.GetControl(blastLegion.Id));
             Assert.DoesNotContain(game.Factions, x => x.Name == "Red Riders");
             Assert.Equal(3, dice.Rolled.Count);
             Assert.Equal(22, outpost.Population);

@@ -6,5 +6,10 @@ namespace OrchidCavalry.Services
     {
         Task<City> GetUnthreatenedRandomCityAsync(Game game);
         Task IncreasePopulationAsync(IEnumerable<City> cities);
+
+        /// <summary>
+        /// Founds a new city in place of any destroyed city that still has an archaeological expedition, ruled by the expedition's sponsor.  The expedition carries on near it
+        /// </summary>
+        Task ReplaceDestroyedExpeditionCitiesAsync(Game game);
     }
 }

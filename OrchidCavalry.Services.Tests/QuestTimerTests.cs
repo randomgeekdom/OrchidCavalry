@@ -40,6 +40,7 @@ namespace OrchidCavalry.Services.Tests
         [InlineData(typeof(MonsterQuest), 5, 2)]
         [InlineData(typeof(BitzDenniganQuest), 6, 2)]
         [InlineData(typeof(FungalsaurQuest), 7, 2)]
+        [InlineData(typeof(DeathOfTheFairMaidenQuest), 3, 2)]
         public void Quests_HaveTheirTimers(Type questType, int expiration, int resolutionTime)
         {
             Quest quest = questType.Name switch
@@ -47,6 +48,7 @@ namespace OrchidCavalry.Services.Tests
                 nameof(MarauderQuest) => MarauderQuest.Create("Band", "Leader Name", "TestCity"),
                 nameof(MonsterQuest) => MonsterQuest.Create("Goblin", "TestCity"),
                 nameof(BitzDenniganQuest) => new BitzDenniganQuest("TestCity"),
+                nameof(DeathOfTheFairMaidenQuest) => new DeathOfTheFairMaidenQuest("TestCity"),
                 _ => new FungalsaurQuest("TestCity"),
             };
 

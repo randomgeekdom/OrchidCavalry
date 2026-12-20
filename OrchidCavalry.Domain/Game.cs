@@ -290,6 +290,12 @@ namespace OrchidCavalry.Domain
             {
                 artifact.Description = currentBookOfDuress.Description;
             }
+
+            var currentFaerieCoat = FixedArtifacts.CreateFaerieCoat();
+            foreach (var artifact in artifacts.Where(x => x.Id == FixedArtifacts.FaerieCoatId))
+            {
+                artifact.Description = currentFaerieCoat.Description;
+            }
         }
 
         /// <summary>

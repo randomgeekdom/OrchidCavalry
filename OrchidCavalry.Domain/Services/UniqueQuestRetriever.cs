@@ -13,7 +13,8 @@ namespace OrchidCavalry.Domain.Services
                 var list = new List<Quest>
                 {
                     new BitzDenniganQuest(city.Name),
-                    new FungalsaurQuest(city.Name)
+                    new FungalsaurQuest(city.Name),
+                    new DeathOfTheFairMaidenQuest(city.Name)
                 };
 
                 return list

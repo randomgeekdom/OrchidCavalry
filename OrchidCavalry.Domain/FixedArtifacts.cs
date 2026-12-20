@@ -11,5 +11,12 @@ namespace OrchidCavalry.Domain
         /// The Book of Duress.  Angel Bane carries it when they join
         /// </summary>
         public static Artifact CreateBookOfDuress() => new("The Book of Duress", "A book bound in red leather.  Something strange with it.") { Id = BookOfDuressId };
+
+        public static readonly Guid FaerieCoatId = new("3b7e9c42-5d18-4f0a-a6e3-91c2d8f4b057");
+
+        /// <summary>
+        /// The Faerie Coat.  Awarded by the Death of the Fair Maiden quest
+        /// </summary>
+        public static Artifact CreateFaerieCoat() => new("Faerie Coat", "Glittering coat belonging to one of the fair folk.") { Id = FaerieCoatId };
     }
 }

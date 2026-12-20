@@ -28,13 +28,19 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Fact]
+        public void DeathOfTheFairMaidenQuest_HasTheSameIdOnEveryInstance()
+        {
+            Assert.Equal(new DeathOfTheFairMaidenQuest("A").Id, new DeathOfTheFairMaidenQuest("B").Id);
+        }
+
+        [Fact]
         public async Task GetUniqueQuestAsync_ReturnsAUniqueQuest_WhenAvailable()
         {
             var (game, city) = CreateGame();
 
             var quest = await new UniqueQuestRetriever().GetUniqueQuestAsync(game, city);
 
-            Assert.True(quest is BitzDenniganQuest or FungalsaurQuest);
+            Assert.True(quest is BitzDenniganQuest or FungalsaurQuest or DeathOfTheFairMaidenQuest);
         }
 
         [Fact]
@@ -44,6 +50,7 @@ namespace OrchidCavalry.Services.Tests
             var bitz = new BitzDenniganQuest(city.Name);
             game.AddQuest(bitz);
             game.RemoveQuest(bitz);
+            game.AddQuest(new DeathOfTheFairMaidenQuest(city.Name));
 
             Assert.IsType<FungalsaurQuest>(await new UniqueQuestRetriever().GetUniqueQuestAsync(game, city));
         }
@@ -53,6 +60,7 @@ namespace OrchidCavalry.Services.Tests
         {
             var (game, city) = CreateGame();
             game.AddQuest(new FungalsaurQuest(city.Name));
+            game.AddQuest(new DeathOfTheFairMaidenQuest(city.Name));
 
             Assert.IsType<BitzDenniganQuest>(await new UniqueQuestRetriever().GetUniqueQuestAsync(game, city));
         }
@@ -65,6 +73,7 @@ namespace OrchidCavalry.Services.Tests
             game.AddQuest(bitz);
             game.RemoveQuest(bitz);
             game.AddQuest(new FungalsaurQuest(city.Name));
+            game.AddQuest(new DeathOfTheFairMaidenQuest(city.Name));
 
             Assert.Null(await new UniqueQuestRetriever().GetUniqueQuestAsync(game, city));
         }

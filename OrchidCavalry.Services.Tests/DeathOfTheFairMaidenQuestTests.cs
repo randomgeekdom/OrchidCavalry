@@ -58,7 +58,7 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal(3, dice.Rolled.Count);
             var winner = party[0];
             Assert.Contains("The Fair Maiden, though killed, destiny has decided that she was to be spared and has been miraculously been brought back to life.", result);
-            Assert.Contains($"As a reward {winner.GetName()} has been given a Faerie Coat", result);
+            Assert.Contains($"As a reward {winner.GetNameAndRank()} has been given a Faerie Coat", result);
             Assert.Contains("Savior of the Fair Maiden", winner.Titles);
             var coat = Assert.Single(winner.Artifacts);
             Assert.Equal(FixedArtifacts.FaerieCoatId, coat.Id);

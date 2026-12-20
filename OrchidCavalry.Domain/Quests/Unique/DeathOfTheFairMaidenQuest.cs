@@ -45,6 +45,6 @@ namespace OrchidCavalry.Domain.Quests.Unique
         }
 
         protected override string GetArtifactAwardText(Character character, Artifact artifact) =>
-            $"As a reward {character.GetName()} has been given a Faerie Coat";
+            $"As a reward {character.GetNameAndRank()} has been given a Faerie Coat";
     }
 }

@@ -17,6 +17,7 @@ Randomly selected TODO item:
 **If the selected item is tagged [design]**, it is the user's creative decision, so do NOT implement anything yet. Run a design session instead:
 1. Read TODO.md and any matching design spec in memory for what is already decided.
 2. Announce the item, summarize what is decided so far, and ask the user the next open question. Ask one question at a time and never answer a design question yourself. Offer suggestions only if they are clearly labeled as suggestions.
+   - If the user asks you to pick for them (e.g. "pick for me"), pick **at random** among the options you offered, using a real random roll (`shuf -n 1 -e "option 1" "option 2" ...`), never your own preference. Tell the user what was rolled, record it in the design's memory spec as a random pick, and go on to the next question.
 3. Record each decision in the design's memory spec as you go. If the user pauses, update the TODO.md item with the current state and the next open question, then commit and push that TODO.md change.
 4. Once the user has decided everything and approves implementation, implement it, then continue from step 4 of the Steps below.
 

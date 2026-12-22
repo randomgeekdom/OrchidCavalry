@@ -113,6 +113,20 @@ namespace OrchidCavalry.Domain
 
         private int GetSkillValue(Skill skill) => Skills.FirstOrDefault(x => x.Skill == skill)?.Value ?? 0;
 
+        /// <summary>
+        /// The bonus to a skill from artifacts the character holds: +1 per artifact, never taking the skill past the maximum of 6
+        /// </summary>
+        public int GetArtifactBonus(Skill skill)
+        {
+            var bonus = Artifacts.Count(x => x.BonusSkill == skill);
+            return Math.Max(0, Math.Min(bonus, MaximumSkillValue - GetSkillValue(skill)));
+        }
+
+        /// <summary>
+        /// The value the character rolls with: their skill plus any artifact bonus
+        /// </summary>
+        public int GetEffectiveSkillValue(Skill skill) => GetSkillValue(skill) + GetArtifactBonus(skill);
+
         public void DebilitateRandomCharacterSkill()
         {
             var randomSkill = Skills.OrderBy(x => Guid.NewGuid()).First();

@@ -47,10 +47,11 @@
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Factions}" Spacing="2">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate>
-                                            <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                                            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8">
                                                 <Label Text="{Binding Name}" />
                                                 <Label Grid.Column="1" Style="{StaticResource MutedLabel}" Text="{Binding ControlText}" />
                                                 <Label Grid.Column="2" Style="{StaticResource MutedLabel}" Text="{Binding RulerLabel}" />
+                                                <Label Grid.Column="3" Style="{StaticResource MutedLabel}" Text="{Binding HoldsText}" />
                                             </Grid>
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>

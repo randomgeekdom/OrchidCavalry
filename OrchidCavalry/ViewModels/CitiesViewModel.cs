@@ -30,10 +30,15 @@ namespace OrchidCavalry.ViewModels
                 var rulers = city.GetRulerIds();
                 return city.FactionControls
                     .OrderByDescending(x => x.Control)
-                    .Select(x => new CityFactionViewModel(
-                        game.Factions.FirstOrDefault(y => y.Id == x.FactionId)?.Name ?? "Unknown",
-                        x.Control,
-                        rulers.Contains(x.FactionId) ? (rulers.Count > 1 ? "(Co-Ruler)" : "(Ruler)") : string.Empty))
+                    .Select(x =>
+                    {
+                        var faction = game.Factions.FirstOrDefault(y => y.Id == x.FactionId);
+                        return new CityFactionViewModel(
+                            faction?.Name ?? "Unknown",
+                            x.Control,
+                            rulers.Contains(x.FactionId) ? (rulers.Count > 1 ? "(Co-Ruler)" : "(Ruler)") : string.Empty,
+                            FactionViewModel.GetHoldsText(faction));
+                    })
                     .ToList();
             }
         }
@@ -42,8 +47,13 @@ namespace OrchidCavalry.ViewModels
         public bool HasLandmarks => city.Landmarks.Count > 0;
     }
 
-    public class CityFactionViewModel(string name, int control, string rulerLabel)
+    public class CityFactionViewModel(string name, int control, string rulerLabel, string holdsText)
     {
+        /// <summary>
+        /// The artifacts the faction holds, e.g. "holds The Thought Hat", or empty
+        /// </summary>
+        public string HoldsText { get; } = holdsText;
+
         public string Name { get; } = name;
         public string ControlText { get; } = $"{control}%";
         public string RulerLabel { get; } = rulerLabel;

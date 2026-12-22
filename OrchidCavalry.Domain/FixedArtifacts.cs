@@ -18,5 +18,12 @@ namespace OrchidCavalry.Domain
         /// The Faerie Coat.  Awarded by the Death of the Fair Maiden quest
         /// </summary>
         public static Artifact CreateFaerieCoat() => new("Faerie Coat", "Glittering coat belonging to one of the fair folk.") { Id = FaerieCoatId };
+
+        public static readonly Guid ThoughtHatId = new("3c7de140-bb54-4177-859d-e684fb7453aa");
+
+        /// <summary>
+        /// The Thought Hat.  An expedition artifact: +1 Knowledge while held
+        /// </summary>
+        public static Artifact CreateThoughtHat() => new("The Thought Hat", "A simple hat that makes one look more intellectual.") { Id = ThoughtHatId, BonusSkill = Enumerations.Skill.Knowledge };
     }
 }

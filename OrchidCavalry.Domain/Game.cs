@@ -163,12 +163,19 @@ namespace OrchidCavalry.Domain
         public List<Guid> FoundLostLocationIds { get; set; } = [];
 
         /// <summary>
-        /// The lost locations an expedition can still look for: not yet found, and not already sought by an active expedition
+        /// Expedition artifacts already found (by the Cavalry or a sponsor).  They are never findable again
         /// </summary>
-        public List<LostLocation> GetFindableLostLocations()
+        public List<Guid> FoundExpeditionArtifactIds { get; set; } = [];
+
+        /// <summary>
+        /// What an expedition can still look for (lost locations and expedition artifacts): not yet found, and not already sought by an active expedition
+        /// </summary>
+        public List<IExpeditionFind> GetFindables()
         {
-            var sought = this.Quests.OfType<ArchaeologicalExpeditionQuest>().Select(x => x.LostLocationId).ToList();
-            return FixedLostLocations.CreateAll().Where(x => !this.FoundLostLocationIds.Contains(x.Id) && !sought.Contains(x.Id)).ToList();
+            var sought = this.Quests.OfType<ArchaeologicalExpeditionQuest>().Select(x => x.FindId).ToList();
+            return ExpeditionFinds.CreateAll()
+                .Where(x => !this.FoundLostLocationIds.Contains(x.Id) && !this.FoundExpeditionArtifactIds.Contains(x.Id) && !sought.Contains(x.Id))
+                .ToList();
         }
 
         public void AddQuest(Quest quest)

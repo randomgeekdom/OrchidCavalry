@@ -56,18 +56,18 @@ namespace OrchidCavalry.Services
         }
 
         /// <summary>
-        /// An expedition seeks a random findable lost location near a random city (cities tied for the fewest landmarks count double),
+        /// An expedition seeks a random find (lost location or expedition artifact) near a random city (cities tied for the fewest landmarks count double),
         /// sponsored by a random faction in that city.  Returns null when nothing is left to find
         /// </summary>
         public ArchaeologicalExpeditionQuest? CreateArchaeologicalExpedition(Game game)
         {
-            var findables = game.GetFindableLostLocations();
+            var findables = game.GetFindables();
             if (findables.Count == 0 || game.Cities.Count == 0)
             {
                 return null;
             }
 
-            var lostLocation = findables[this.diceRoller.RollNumber(0, findables.Count - 1)];
+            var find = findables[this.diceRoller.RollNumber(0, findables.Count - 1)];
 
             var fewestLandmarks = game.Cities.Min(x => x.Landmarks.Count);
             var weightedCities = game.Cities.SelectMany(x => Enumerable.Repeat(x, x.Landmarks.Count == fewestLandmarks ? 2 : 1)).ToList();
@@ -76,7 +76,7 @@ namespace OrchidCavalry.Services
             var sponsorId = city.FactionControls[this.diceRoller.RollNumber(0, city.FactionControls.Count - 1)].FactionId;
             var sponsor = game.Factions.First(x => x.Id == sponsorId);
 
-            return new ArchaeologicalExpeditionQuest(sponsor.Id, sponsor.Name, lostLocation.Id, city.Name);
+            return new ArchaeologicalExpeditionQuest(sponsor.Id, sponsor.Name, find.Id, city.Name);
         }
     }
 }

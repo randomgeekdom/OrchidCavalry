@@ -7,6 +7,11 @@ namespace OrchidCavalry.Domain
         public string Name { get; set; } = name;
         public int OrchidCavalryReputation { get; set; } = orchidCavalryReputation;
 
+        /// <summary>
+        /// Artifacts the faction holds, such as an expedition artifact found while the Cavalry was not there
+        /// </summary>
+        public List<Artifact> Artifacts { get; set; } = [];
+
         public override string ToString()
         {
             return Name;

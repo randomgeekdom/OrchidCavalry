@@ -51,7 +51,31 @@ namespace OrchidCavalry.ViewModels
                 .ToList();
         public string IsDeployed => this.Character.IsDeployed ? "Yes" : "No";
         public string Name => this.Character.GetNameAndRank();
-        public IEnumerable<CharacterSkill> Skills => this.Character.Skills.OrderByDescending(x => x.Value).ThenBy(x => x.Skill.ToString());
+        /// <summary>
+        /// Each skill as "Knowledge: 3", with any artifact bonus after it: "Knowledge: 3 (+1)".
+        /// A skill the character has no points in shows only when an artifact gives it a bonus ("Knowledge: 0 (+1)")
+        /// </summary>
+        public IEnumerable<string> Skills
+        {
+            get
+            {
+                var values = this.Character.Skills.ToDictionary(x => x.Skill, x => (int)x.Value);
+                foreach (var skill in Enum.GetValues<Domain.Enumerations.Skill>().Where(x => !values.ContainsKey(x) && this.Character.GetArtifactBonus(x) > 0))
+                {
+                    values[skill] = 0;
+                }
+
+                return values
+                    .OrderByDescending(x => x.Value)
+                    .ThenBy(x => x.Key.ToString())
+                    .Select(x =>
+                    {
+                        var bonus = this.Character.GetArtifactBonus(x.Key);
+                        return bonus > 0 ? $"{x.Key}: {x.Value} (+{bonus})" : $"{x.Key}: {x.Value}";
+                    })
+                    .ToList();
+            }
+        }
         public IEnumerable<string> Titles => this.Character.Titles;
 
         private async Task GiveVehicleAsync(InventoryItemViewModel? item)

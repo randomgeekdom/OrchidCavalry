@@ -5,7 +5,7 @@ namespace OrchidCavalry.Domain
     /// <summary>
     /// A place lost to time, found by archaeological expeditions.  Once found it becomes a landmark near a city
     /// </summary>
-    public class LostLocation : Entity
+    public class LostLocation : Entity, IExpeditionFind
     {
         /// <summary>
         /// Public constructor for loading JSON

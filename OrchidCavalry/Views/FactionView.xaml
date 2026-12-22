@@ -34,7 +34,13 @@
                 <DataTemplate>
                     <Border Margin="0,0,0,10">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
-                            <Label Style="{StaticResource CardTitle}" Text="{Binding Name}" VerticalOptions="Center" />
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Style="{StaticResource CardTitle}" Text="{Binding Name}" />
+                                <Label
+                                    IsVisible="{Binding HasArtifacts}"
+                                    Style="{StaticResource MutedLabel}"
+                                    Text="{Binding HoldsText}" />
+                            </VerticalStackLayout>
                             <VerticalStackLayout
                                 Grid.Column="1"
                                 HorizontalOptions="End"

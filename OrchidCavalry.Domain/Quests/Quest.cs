@@ -186,8 +186,18 @@ namespace OrchidCavalry.Domain.Quests
 
                     var highestSkill = character.Skills
                         .Where(x => skills.Contains(x.Skill))
-                        .OrderByDescending(x => x.Value)
+                        .OrderByDescending(x => character.GetEffectiveSkillValue(x.Skill))
                         .FirstOrDefault();
+
+                    // A skill the character has no points in can still be their best through an artifact bonus
+                    var bonusOnlySkill = skills
+                        .Where(s => character.Skills.All(x => x.Skill != s) && character.GetArtifactBonus(s) > 0)
+                        .Cast<Skill?>()
+                        .FirstOrDefault();
+                    if (bonusOnlySkill != null && (highestSkill == null || character.GetEffectiveSkillValue(bonusOnlySkill.Value) > character.GetEffectiveSkillValue(highestSkill.Skill)))
+                    {
+                        highestSkill = character.UpdateCharacterSkillValue(bonusOnlySkill.Value, 0);
+                    }
 
                     if (highestSkill == null)
                     {
@@ -195,7 +205,7 @@ namespace OrchidCavalry.Domain.Quests
                         highestSkill = character.UpdateCharacterSkillValue(randomSkill, 0);
                     }
 
-                    var result = diceRoller.Roll(highestSkill.Value, highestSkill.IsDebilitated, highestSkill.IsEnhanced);
+                    var result = diceRoller.Roll(character.GetEffectiveSkillValue(highestSkill.Skill), highestSkill.IsDebilitated, highestSkill.IsEnhanced);
                     this.questRolls.Add(result);
 
                     this.ApplyRollConsequences(game, diceRoller, returnText, characterSlot, highestSkill, result);
@@ -313,7 +323,7 @@ namespace OrchidCavalry.Domain.Quests
             var isSelf = angelSlot == fallenSlot;
             var knowledge = angel.UpdateCharacterSkillValue(Skill.Knowledge, 0);
 
-            var result = diceRoller.Roll(knowledge.Value, knowledge.IsDebilitated, knowledge.IsEnhanced);
+            var result = diceRoller.Roll(angel.GetEffectiveSkillValue(Skill.Knowledge), knowledge.IsDebilitated, knowledge.IsEnhanced);
 
             if (result >= DieResult.MinorSuccess || result == DieResult.Catastrophe)
             {
@@ -376,7 +386,7 @@ namespace OrchidCavalry.Domain.Quests
             var abdulahi = abdulahiSlot.Character!;
             var aura = abdulahi.UpdateCharacterSkillValue(Skill.Aura, 0);
 
-            var result = diceRoller.Roll(aura.Value, aura.IsDebilitated, aura.IsEnhanced);
+            var result = diceRoller.Roll(abdulahi.GetEffectiveSkillValue(Skill.Aura), aura.IsDebilitated, aura.IsEnhanced);
 
             if (result >= DieResult.MinorSuccess || result == DieResult.Catastrophe)
             {

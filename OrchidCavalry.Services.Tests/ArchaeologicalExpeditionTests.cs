@@ -18,9 +18,9 @@ namespace OrchidCavalry.Services.Tests
             return (game, city, ruler, sponsor);
         }
 
-        private static ArchaeologicalExpeditionQuest AddExpedition(Game game, Faction sponsor, string cityName = "TestCity", Guid? lostLocationId = null)
+        private static ArchaeologicalExpeditionQuest AddExpedition(Game game, Faction sponsor, string cityName = "TestCity", Guid? findId = null)
         {
-            var quest = new ArchaeologicalExpeditionQuest(sponsor.Id, sponsor.Name, lostLocationId ?? FixedLostLocations.DiamondRoadId, cityName);
+            var quest = new ArchaeologicalExpeditionQuest(sponsor.Id, sponsor.Name, findId ?? FixedLostLocations.DiamondRoadId, cityName);
             game.AddQuest(quest);
             return quest;
         }
@@ -73,7 +73,8 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal(10, ruler.OrchidCavalryReputation);
             Assert.Equal(6, city.GetControl(sponsor.Id));
             Assert.Equal(85, city.GetControl(ruler.Id));
-            Assert.Single(game.GetFindableLostLocations(), x => x.Id == FixedLostLocations.ElefantineStreetsId);
+            Assert.DoesNotContain(game.GetFindables(), x => x.Id == FixedLostLocations.DiamondRoadId);
+            Assert.Equal(2, game.GetFindables().Count);
         }
 
         [Fact]
@@ -92,7 +93,7 @@ namespace OrchidCavalry.Services.Tests
         public async Task ElefantineStreets_CavalrySuccessWithWillpower_SponsorGainsTenReputationAndSixControl()
         {
             var (game, city, ruler, sponsor) = ArrangeCity();
-            var quest = AddExpedition(game, sponsor, lostLocationId: FixedLostLocations.ElefantineStreetsId);
+            var quest = AddExpedition(game, sponsor, findId: FixedLostLocations.ElefantineStreetsId);
             var (first, _) = AssignParty(game, quest);
             first.UpdateCharacterSkillValue(Skill.Brawn, 0);
             first.UpdateCharacterSkillValue(Skill.Willpower, 3);
@@ -108,7 +109,8 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal(10, ruler.OrchidCavalryReputation);
             Assert.Equal(7, city.GetControl(sponsor.Id));
             Assert.Equal(84, city.GetControl(ruler.Id));
-            Assert.Single(game.GetFindableLostLocations(), x => x.Id == FixedLostLocations.DiamondRoadId);
+            Assert.DoesNotContain(game.GetFindables(), x => x.Id == FixedLostLocations.ElefantineStreetsId);
+            Assert.Equal(2, game.GetFindables().Count);
         }
 
         [Fact]
@@ -143,7 +145,7 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal(10, ruler.OrchidCavalryReputation);
             Assert.Empty(city.Landmarks);
             Assert.DoesNotContain(quest, game.Quests);
-            Assert.Equal(2, game.GetFindableLostLocations().Count);
+            Assert.Equal(3, game.GetFindables().Count);
         }
 
         [Theory]
@@ -164,21 +166,22 @@ namespace OrchidCavalry.Services.Tests
             Assert.DoesNotContain(quest, game.Quests);
             Assert.Equal(coin, city.Landmarks.Count == 1);
             Assert.Equal(coin ? 6 : 1, city.GetControl(sponsor.Id));
-            Assert.Equal(coin ? 1 : 2, game.GetFindableLostLocations().Count);
+            Assert.Equal(coin ? 2 : 3, game.GetFindables().Count);
         }
 
         [Fact]
         public void ActiveExpedition_TakesItsFindOutOfTheFindables()
         {
             var (game, _, _, sponsor) = ArrangeCity();
-            Assert.Equal(2, game.GetFindableLostLocations().Count);
+            Assert.Equal(3, game.GetFindables().Count);
 
             AddExpedition(game, sponsor);
-            Assert.Single(game.GetFindableLostLocations(), x => x.Id == FixedLostLocations.ElefantineStreetsId);
+            AddExpedition(game, sponsor, findId: FixedLostLocations.ElefantineStreetsId);
+            Assert.Single(game.GetFindables(), x => x.Id == FixedArtifacts.ThoughtHatId);
 
-            AddExpedition(game, sponsor, lostLocationId: FixedLostLocations.ElefantineStreetsId);
+            AddExpedition(game, sponsor, findId: FixedArtifacts.ThoughtHatId);
 
-            Assert.Empty(game.GetFindableLostLocations());
+            Assert.Empty(game.GetFindables());
             Assert.Null(CreateQuestService(new FakeDiceRoller()).CreateArchaeologicalExpedition(game));
         }
 
@@ -200,7 +203,7 @@ namespace OrchidCavalry.Services.Tests
 
             Assert.Equal("Bare", quest.CityName);
             Assert.Equal(faction.Id, quest.SponsorFactionId);
-            Assert.Equal(FixedLostLocations.DiamondRoadId, quest.LostLocationId);
+            Assert.Equal(FixedLostLocations.DiamondRoadId, quest.FindId);
         }
 
         [Fact]
@@ -214,7 +217,94 @@ namespace OrchidCavalry.Services.Tests
 
             var quest = CreateQuestService(dice).CreateArchaeologicalExpedition(game)!;
 
-            Assert.Equal(FixedLostLocations.ElefantineStreetsId, quest.LostLocationId);
+            Assert.Equal(FixedLostLocations.ElefantineStreetsId, quest.FindId);
+        }
+
+        [Fact]
+        public void CreateExpedition_CanSeekTheThoughtHat()
+        {
+            var (game, _, _, _) = ArrangeCity();
+            var dice = new FakeDiceRoller();
+            dice.Numbers.Enqueue(2);
+
+            var quest = CreateQuestService(dice).CreateArchaeologicalExpedition(game)!;
+
+            Assert.Equal(FixedArtifacts.ThoughtHatId, quest.FindId);
+        }
+
+        [Fact]
+        public void ThoughtHat_HasTheDesignedSetup()
+        {
+            var find = Assert.IsType<ExpeditionArtifact>(ExpeditionFinds.Create(FixedArtifacts.ThoughtHatId));
+            var hat = find.CreateArtifact();
+
+            Assert.Equal("The Thought Hat", hat.Name);
+            Assert.Equal("A simple hat that makes one look more intellectual.", hat.Description);
+            Assert.Equal(Skill.Knowledge, hat.BonusSkill);
+            Assert.Equal(Skill.Destiny, find.FindSkill);
+            Assert.Equal(2, find.ReputationBoost);
+            Assert.Equal(3, find.ControlBoost);
+        }
+
+        [Fact]
+        public async Task ThoughtHat_CavalrySuccessWithDestiny_WinnerReceivesIt_SponsorGainsTwoReputationAndThreeControl()
+        {
+            var (game, city, ruler, sponsor) = ArrangeCity();
+            var quest = AddExpedition(game, sponsor, findId: FixedArtifacts.ThoughtHatId);
+            var (first, second) = AssignParty(game, quest);
+            first.UpdateCharacterSkillValue(Skill.Brawn, -3);
+            first.UpdateCharacterSkillValue(Skill.Destiny, 3);
+            // Sense, then Destiny
+            var dice = new FakeDiceRoller(DieResult.Success, DieResult.Success);
+
+            var result = await quest.EvaluateQuestAsync(game, dice);
+
+            Assert.Contains("The expedition near TestCity has located a lost artifact: The Thought Hat", result);
+            Assert.Contains($"As a reward {first.GetNameAndRank()} has received The Thought Hat.", result);
+            Assert.Contains("Discoverer of The Thought Hat", first.Titles);
+            Assert.Single(first.Artifacts, x => x.Id == FixedArtifacts.ThoughtHatId);
+            Assert.Empty(second.Artifacts);
+            Assert.Empty(sponsor.Artifacts);
+            Assert.Empty(city.Landmarks);
+            Assert.Equal(12, sponsor.OrchidCavalryReputation);
+            Assert.Equal(10, ruler.OrchidCavalryReputation);
+            Assert.Equal(4, city.GetControl(sponsor.Id));
+            Assert.Equal(87, city.GetControl(ruler.Id));
+            Assert.DoesNotContain(game.GetFindables(), x => x.Id == FixedArtifacts.ThoughtHatId);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task ThoughtHat_Unattended_SuccessLeavesItWithTheSponsor_FailureKeepsItFindable(bool coin)
+        {
+            var (game, city, _, sponsor) = ArrangeCity();
+            var quest = AddExpedition(game, sponsor, findId: FixedArtifacts.ThoughtHatId);
+            quest.Expiration = 1;
+            var dice = new FakeDiceRoller();
+            dice.CoinFlips.Enqueue(coin);
+
+            var result = await quest.EvaluateQuestAsync(game, dice);
+
+            Assert.Null(result);
+            Assert.Equal(10, sponsor.OrchidCavalryReputation);
+            Assert.Empty(city.Landmarks);
+            Assert.Equal(coin, sponsor.Artifacts.Any(x => x.Id == FixedArtifacts.ThoughtHatId));
+            Assert.Equal(coin ? 4 : 1, city.GetControl(sponsor.Id));
+            Assert.Equal(!coin, game.GetFindables().Any(x => x.Id == FixedArtifacts.ThoughtHatId));
+        }
+
+        [Fact]
+        public async Task ThoughtHat_PartyLost_StaysFindable()
+        {
+            var (game, _, _, sponsor) = ArrangeCity();
+            var quest = AddExpedition(game, sponsor, findId: FixedArtifacts.ThoughtHatId);
+            AssignParty(game, quest);
+
+            await quest.EvaluateQuestAsync(game, new FakeDiceRoller(DieResult.Catastrophe, DieResult.Catastrophe));
+
+            Assert.Contains(game.GetFindables(), x => x.Id == FixedArtifacts.ThoughtHatId);
+            Assert.Empty(sponsor.Artifacts);
         }
 
         [Fact]

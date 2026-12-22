@@ -18,6 +18,11 @@ namespace OrchidCavalry.Services.Tests
         public List<DieResult> Rolled { get; } = [];
 
         /// <summary>
+        /// The skill value (modifier) each Roll was made with, in order
+        /// </summary>
+        public List<int> Modifiers { get; } = [];
+
+        /// <summary>
         /// Results for FlipCoin, in order.  Defaults to true once exhausted.
         /// </summary>
         public Queue<bool> CoinFlips { get; } = new();
@@ -35,6 +40,7 @@ namespace OrchidCavalry.Services.Tests
         {
             var result = results.Count > 0 ? results.Dequeue() : DieResult.Fail;
             Rolled.Add(result);
+            Modifiers.Add(modifier);
             return result;
         }
     }

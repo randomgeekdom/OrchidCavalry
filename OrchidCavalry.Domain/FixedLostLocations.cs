@@ -8,6 +8,7 @@ namespace OrchidCavalry.Domain
     public static class FixedLostLocations
     {
         public static readonly Guid DiamondRoadId = new("8d3f6b21-5c47-4a9e-b0d8-2e71f4a6c935");
+        public static readonly Guid ElefantineStreetsId = new("6d47e063-db22-4ac5-bf67-63b08472d1e2");
 
         public static LostLocation CreateDiamondRoad() => new(
             DiamondRoadId,
@@ -17,7 +18,15 @@ namespace OrchidCavalry.Domain
             reputationBoost: 5,
             controlBoost: 5);
 
-        public static List<LostLocation> CreateAll() => [CreateDiamondRoad()];
+        public static LostLocation CreateElefantineStreets() => new(
+            ElefantineStreetsId,
+            "The Elefantine Streets",
+            "Streets made of the ivory of giant prehistoric elephants.",
+            Skill.Willpower,
+            reputationBoost: 10,
+            controlBoost: 6);
+
+        public static List<LostLocation> CreateAll() => [CreateDiamondRoad(), CreateElefantineStreets()];
 
         public static LostLocation Create(Guid id) => CreateAll().Single(x => x.Id == id);
     }

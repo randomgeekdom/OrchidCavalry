@@ -18,9 +18,9 @@ namespace OrchidCavalry.Services.Tests
             return (game, city, ruler, sponsor);
         }
 
-        private static ArchaeologicalExpeditionQuest AddExpedition(Game game, Faction sponsor, string cityName = "TestCity")
+        private static ArchaeologicalExpeditionQuest AddExpedition(Game game, Faction sponsor, string cityName = "TestCity", Guid? lostLocationId = null)
         {
-            var quest = new ArchaeologicalExpeditionQuest(sponsor.Id, sponsor.Name, FixedLostLocations.DiamondRoadId, cityName);
+            var quest = new ArchaeologicalExpeditionQuest(sponsor.Id, sponsor.Name, lostLocationId ?? FixedLostLocations.DiamondRoadId, cityName);
             game.AddQuest(quest);
             return quest;
         }
@@ -73,7 +73,42 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal(10, ruler.OrchidCavalryReputation);
             Assert.Equal(6, city.GetControl(sponsor.Id));
             Assert.Equal(85, city.GetControl(ruler.Id));
-            Assert.Empty(game.GetFindableLostLocations());
+            Assert.Single(game.GetFindableLostLocations(), x => x.Id == FixedLostLocations.ElefantineStreetsId);
+        }
+
+        [Fact]
+        public void ElefantineStreets_HasTheDesignedSetup()
+        {
+            var streets = FixedLostLocations.Create(FixedLostLocations.ElefantineStreetsId);
+
+            Assert.Equal("The Elefantine Streets", streets.Name);
+            Assert.Equal("Streets made of the ivory of giant prehistoric elephants.", streets.Description);
+            Assert.Equal(Skill.Willpower, streets.FindSkill);
+            Assert.Equal(10, streets.ReputationBoost);
+            Assert.Equal(6, streets.ControlBoost);
+        }
+
+        [Fact]
+        public async Task ElefantineStreets_CavalrySuccessWithWillpower_SponsorGainsTenReputationAndSixControl()
+        {
+            var (game, city, ruler, sponsor) = ArrangeCity();
+            var quest = AddExpedition(game, sponsor, lostLocationId: FixedLostLocations.ElefantineStreetsId);
+            var (first, _) = AssignParty(game, quest);
+            first.UpdateCharacterSkillValue(Skill.Brawn, 0);
+            first.UpdateCharacterSkillValue(Skill.Willpower, 3);
+            // Sense, then Willpower
+            var dice = new FakeDiceRoller(DieResult.Success, DieResult.Success);
+
+            var result = await quest.EvaluateQuestAsync(game, dice);
+
+            Assert.Contains("The expedition has uncovered an ancient landmark: The Elefantine Streets.", result);
+            Assert.Contains("Discoverer of The Elefantine Streets", first.Titles);
+            Assert.Single(city.Landmarks, x => x.Id == FixedLostLocations.ElefantineStreetsId);
+            Assert.Equal(20, sponsor.OrchidCavalryReputation);
+            Assert.Equal(10, ruler.OrchidCavalryReputation);
+            Assert.Equal(7, city.GetControl(sponsor.Id));
+            Assert.Equal(84, city.GetControl(ruler.Id));
+            Assert.Single(game.GetFindableLostLocations(), x => x.Id == FixedLostLocations.DiamondRoadId);
         }
 
         [Fact]
@@ -108,7 +143,7 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal(10, ruler.OrchidCavalryReputation);
             Assert.Empty(city.Landmarks);
             Assert.DoesNotContain(quest, game.Quests);
-            Assert.Single(game.GetFindableLostLocations());
+            Assert.Equal(2, game.GetFindableLostLocations().Count);
         }
 
         [Theory]
@@ -129,16 +164,19 @@ namespace OrchidCavalry.Services.Tests
             Assert.DoesNotContain(quest, game.Quests);
             Assert.Equal(coin, city.Landmarks.Count == 1);
             Assert.Equal(coin ? 6 : 1, city.GetControl(sponsor.Id));
-            Assert.Equal(coin, game.GetFindableLostLocations().Count == 0);
+            Assert.Equal(coin ? 1 : 2, game.GetFindableLostLocations().Count);
         }
 
         [Fact]
         public void ActiveExpedition_TakesItsFindOutOfTheFindables()
         {
             var (game, _, _, sponsor) = ArrangeCity();
-            Assert.Single(game.GetFindableLostLocations());
+            Assert.Equal(2, game.GetFindableLostLocations().Count);
 
             AddExpedition(game, sponsor);
+            Assert.Single(game.GetFindableLostLocations(), x => x.Id == FixedLostLocations.ElefantineStreetsId);
+
+            AddExpedition(game, sponsor, lostLocationId: FixedLostLocations.ElefantineStreetsId);
 
             Assert.Empty(game.GetFindableLostLocations());
             Assert.Null(CreateQuestService(new FakeDiceRoller()).CreateArchaeologicalExpedition(game));
@@ -163,6 +201,20 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal("Bare", quest.CityName);
             Assert.Equal(faction.Id, quest.SponsorFactionId);
             Assert.Equal(FixedLostLocations.DiamondRoadId, quest.LostLocationId);
+        }
+
+        [Fact]
+        public void CreateExpedition_CanSeekTheElefantineStreets()
+        {
+            var (game, _, _, _) = ArrangeCity();
+            var dice = new FakeDiceRoller();
+            dice.Numbers.Enqueue(1);
+            dice.Numbers.Enqueue(0);
+            dice.Numbers.Enqueue(0);
+
+            var quest = CreateQuestService(dice).CreateArchaeologicalExpedition(game)!;
+
+            Assert.Equal(FixedLostLocations.ElefantineStreetsId, quest.LostLocationId);
         }
 
         [Fact]

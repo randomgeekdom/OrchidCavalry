@@ -38,7 +38,7 @@ namespace OrchidCavalry.Domain.Services
             }
 
             var totalResult = result + modifier;
-            if (result >= 18)
+            if (totalResult >= 18)
             {
                 return DieResult.Success;
             }

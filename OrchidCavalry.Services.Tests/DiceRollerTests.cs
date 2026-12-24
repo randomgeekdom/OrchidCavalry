@@ -46,5 +46,18 @@ namespace OrchidCavalry.Services.Tests
                 Assert.True(Enum.IsDefined(typeof(DieResult), result));
             }
         }
+
+        [Fact]
+        public void Roll_ModifierCountsTowardSuccess()
+        {
+            var roller = new DiceRoller();
+
+            // With +16 every die result from 2 to 19 totals at least 18, so only a natural 1 or 20 gives anything else
+            for (var i = 0; i < 200; i++)
+            {
+                var result = roller.Roll(16);
+                Assert.Contains(result, new[] { DieResult.Catastrophe, DieResult.Success, DieResult.PerfectSuccess });
+            }
+        }
     }
 }

@@ -5,6 +5,11 @@ namespace OrchidCavalry.Services
     public interface ICityService
     {
         Task<City> GetUnthreatenedRandomCityAsync(Game game);
+
+        /// <summary>
+        /// Found the random cities a new game starts with, on top of any premade ones
+        /// </summary>
+        Task SeedStartingCitiesAsync(Game game);
         Task IncreasePopulationAsync(IEnumerable<City> cities);
 
         /// <summary>

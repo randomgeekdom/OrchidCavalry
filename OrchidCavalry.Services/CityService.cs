@@ -38,6 +38,32 @@ namespace OrchidCavalry.Services
         }
 
         /// <summary>
+        /// How many random cities a new game starts with, on top of the premade ones
+        /// </summary>
+        public const int StartingCityCount = 7;
+
+        /// <summary>
+        /// Found the random cities a new game starts with.  They are like cities founded during play, except that
+        /// the factions the game starts with never rule them (they can still be among a city's other factions)
+        /// </summary>
+        public async Task SeedStartingCitiesAsync(Game game)
+        {
+            await Task.Run(() =>
+            {
+                var startingFactionIds = game.Factions.Select(x => x.Id).ToList();
+
+                for (var i = 0; i < StartingCityCount; i++)
+                {
+                    var candidates = game.Factions.Where(x => !startingFactionIds.Contains(x.Id)).ToList();
+                    var index = this.random.Next(candidates.Count + 2);
+                    var ruler = index >= candidates.Count ? game.AddFaction(this.factionRoller.Get()) : candidates[index];
+
+                    this.FoundCity(game, ruler.Id);
+                }
+            });
+        }
+
+        /// <summary>
         /// Found a new city: its ruler holds 90% and 10 other factions 1% each.
         /// The others are existing factions picked at random (any listed in <paramref name="requiredOtherFactionIds"/> first), with new ones generated if there aren't enough
         /// </summary>

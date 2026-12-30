@@ -64,6 +64,29 @@ namespace OrchidCavalry.Services.Tests
             Assert.True(game.Factions.Count < 51, $"A new faction was added for every city ({game.Factions.Count} factions).");
         }
 
+        [Fact]
+        public async Task SeedStartingCitiesAsync_Adds7CitiesNotRuledByTheStartingFactions()
+        {
+            for (var i = 0; i < 50; i++)
+            {
+                var game = new Game(new Character("Test", "Orchid"));
+                var startingFactionIds = game.Factions.Select(x => x.Id).ToList();
+
+                await CreateCityService().SeedStartingCitiesAsync(game);
+
+                var seeded = game.Cities.Where(x => x.Id != PsychariumOutpost.CityId).ToList();
+                Assert.Equal(7, seeded.Count);
+                Assert.Equal(8, game.Cities.Count);
+                Assert.All(seeded, city =>
+                {
+                    Assert.DoesNotContain(Assert.Single(city.GetRulerIds()), startingFactionIds);
+                    Assert.Equal(11, city.FactionControls.Count);
+                    Assert.Equal(100, city.FactionControls.Sum(x => x.Control));
+                });
+                Assert.Equal(0, game.GetScore());
+            }
+        }
+
         [Theory]
         [InlineData(25, 26)]
         [InlineData(500, 501)]

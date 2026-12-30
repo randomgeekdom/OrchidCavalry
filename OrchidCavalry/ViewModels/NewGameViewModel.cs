@@ -7,13 +7,15 @@ namespace OrchidCavalry.ViewModels
     public class NewGameViewModel : ViewModelBase
     {
         private readonly ICharacterService characterService;
+        private readonly ICityService cityService;
         private readonly IGameSaver gameSaver;
         private string characterName;
 
-        public NewGameViewModel(IGameSaver gameSaver, INameRoller nameRoller, ICharacterService characterService)
+        public NewGameViewModel(IGameSaver gameSaver, INameRoller nameRoller, ICharacterService characterService, ICityService cityService)
         {
             this.gameSaver = gameSaver;
             this.characterService = characterService;
+            this.cityService = cityService;
 
             this.CharacterName = nameRoller.GetFirstName();
         }
@@ -38,7 +40,9 @@ namespace OrchidCavalry.ViewModels
             {
                 var startingCharacterName = this.CharacterName.Trim();
                 var character = this.characterService.CreateStartingCommander(startingCharacterName);
-                this.Game = new Game(character);
+                var game = new Game(character);
+                await this.cityService.SeedStartingCitiesAsync(game);
+                this.Game = game;
 
                 await this.gameSaver.SaveGameAsync(this.Game);
             }

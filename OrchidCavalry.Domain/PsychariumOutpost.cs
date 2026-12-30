@@ -22,12 +22,14 @@ namespace OrchidCavalry.Domain
 
         public static bool IsOutpost(City city) => city.Id == CityId;
 
+        public static Faction CreateBlastLegion() => new(BlastLegionName, BlastLegionStartingReputation) { Id = BlastLegionId };
+
         /// <summary>
         /// Adds the Blast Legion and the outpost to a new game
         /// </summary>
         public static void AddTo(Game game)
         {
-            game.Factions.Add(new Faction(BlastLegionName, BlastLegionStartingReputation) { Id = BlastLegionId });
+            game.Factions.Add(CreateBlastLegion());
             game.Cities.Add(new City(Name, BlastLegionId, Biome) { Id = CityId, Population = StartingPopulation });
         }
 

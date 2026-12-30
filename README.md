@@ -9,7 +9,7 @@ This document describes only what exists in the code. It does not invent or desc
 **Game state** (`OrchidCavalry.Domain.Game`)
 - Characters, cities, factions, quests, lost artifacts, the current commander, completed/successfully-completed quest IDs, the number of turns taken, and alerts displayed between turns.
 - Helpers to add/remove characters, cities, factions, and quests; to look up cities and factions by name; to adjust faction reputation; and to replace the leader with the highest-ranked, highest-skilled remaining member.
-- A derived `GetScore()` (plus per-component accessors) sums successfully-completed quests, total faction reputation, and turns survived.
+- A derived `GetScore()` (plus per-component accessors) sums successfully-completed quests, faction reputation earned since the start of the game (current total less the fixed factions' starting reputation), and turns survived.
 
 **Characters** (`Character`)
 - First/last name, titles (including "Orchid Cavalry Commander"), skills with values plus enhanced/debilitated state, victories/defeats, collected artifacts, and a rank derived from victories (Recruit through General).
@@ -102,4 +102,4 @@ Unpackaged Windows runs resolve the custom fonts from the output directory, and 
 - There is no game-over condition by design: the game is an endless sandbox, and turns continue even if all characters die or all cities fall.
 - No quest awards artifacts yet; the only artifact in play is The Book of Duress, carried by Angel Bane.
 - 9 of the 15 defined skills are unused in quest resolution.
-- Progress is expressed as a score (successfully-completed quests, faction reputation, and turns survived) rather than a win/loss state.
+- Progress is expressed as a score (successfully-completed quests, faction reputation earned, and turns survived) rather than a win/loss state.

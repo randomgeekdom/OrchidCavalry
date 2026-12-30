@@ -243,14 +243,25 @@ namespace OrchidCavalry.Domain
         public int GetSuccessfulQuestCount() => this.SuccessfulQuestIds.Count;
 
         /// <summary>
-        /// The total reputation the Orchid Cavalry has earned across all factions
+        /// The Orchid Cavalry's current reputation across all factions, including what the fixed factions started with
         /// </summary>
         public int GetTotalFactionReputation() => this.Factions.Sum(x => x.OrchidCavalryReputation);
 
         /// <summary>
-        /// The sandbox score: won quests, faction reputation, and turns survived
+        /// The reputation earned since the start of the game: the current total less what the fixed factions started with.
+        /// Reputation lost counts against it, so it can be negative
         /// </summary>
-        public int GetScore() => this.GetSuccessfulQuestCount() + this.GetTotalFactionReputation() + this.TurnCount;
+        public int GetEarnedFactionReputation()
+        {
+            var startingFactions = FixedFactions.Create().Append(PsychariumOutpost.CreateBlastLegion());
+            return this.GetTotalFactionReputation()
+                - startingFactions.Where(x => this.Factions.Contains(x)).Sum(x => x.OrchidCavalryReputation);
+        }
+
+        /// <summary>
+        /// The sandbox score: won quests, faction reputation earned since the start, and turns survived
+        /// </summary>
+        public int GetScore() => this.GetSuccessfulQuestCount() + this.GetEarnedFactionReputation() + this.TurnCount;
 
         /// <summary>
         /// Remove a dead character.  Their vehicles go to the Cavalry's inventory,

@@ -31,6 +31,21 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Fact]
+        public void GetScore_CountsOnlyReputationEarnedSinceTheStart()
+        {
+            var game = new Game(new Character("Test", "Orchid"));
+            Assert.Equal(132, game.GetTotalFactionReputation());
+            Assert.Equal(0, game.GetScore());
+
+            game.AddToFactionReputation(FixedFactions.OrderOfFireId, 5);
+            game.AddToFactionReputation(game.AddFaction("New Faction"), 2);
+            Assert.Equal(7, game.GetScore());
+
+            game.LoseFactionReputation(PsychariumOutpost.BlastLegionId, 3);
+            Assert.Equal(4, game.GetScore());
+        }
+
+        [Fact]
         public async Task NextTurn_IncrementsTurnCount()
         {
             var game = new Game();

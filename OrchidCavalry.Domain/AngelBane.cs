@@ -9,7 +9,7 @@ namespace OrchidCavalry.Domain
     /// </summary>
     public static class AngelBane
     {
-        public const int RequiredReputation = 26;
+        public const int RequiredReputation = 6;
 
         public static readonly Guid CharacterId = new("3c9e7d14-52b8-4f06-9a1e-c84b6f2d0e95");
 

@@ -7,7 +7,7 @@ namespace OrchidCavalry.Domain
     /// </summary>
     public static class FatherSamson
     {
-        public const int RequiredReputation = 26;
+        public const int RequiredReputation = 6;
 
         public static readonly Guid CharacterId = new("b2f1c6d8-7e43-4a19-8c0d-91e5a3d7f620");
 

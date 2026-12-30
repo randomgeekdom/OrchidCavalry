@@ -8,7 +8,7 @@ namespace OrchidCavalry.Domain
     /// </summary>
     public static class MarkCaller
     {
-        public const int RequiredReputation = 20;
+        public const int RequiredReputation = 14;
 
         public static readonly Guid CharacterId = new("d58e2b17-3a9c-4f60-8e41-b7c05f2a6d93");
 

@@ -35,7 +35,7 @@
 - [x] **[medium] Replace placeholder tests** - Replaced `UnitTest1` with real xunit coverage: dice roller output, quest resolution (success & death), commander replacement via `GameplayService.NextTurnAsync`, and faction reputation. Added project references to Domain/Services and retargeted test project to net8.0; smoke-tested 13 passing tests.
 - [x] **[medium] Retarget projects to .NET 10** - move Domain, Services, Services.Tests (and app if workloads permit) from net8.0 to net10.0 and verify build/test. - Retargeted `OrchidCavalry.Domain`, `OrchidCavalry.Services`, `OrchidCavalry.Services.Tests` to `net10.0`, and the MAUI app to `net10.0-android;net10.0-ios;net10.0-maccatalyst` (+ `net10.0-windows10.0.19041.0` on Windows). README project table and run command updated to match. Domain and Services build cleanly, all 17 tests pass on net10.0, and the app now builds for the Windows target with the installed .NET 10 MAUI workloads (the earlier `$(MauiVersion)` restore failure is gone). Remaining app warnings are pre-existing MAUI deprecations (`Application.MainPage`, `Page.DisplayAlert`). The dead `OrchidCavalry.Models*` projects were left on net7.0 since they are not part of this item.
 - [ ] **[large] Test play**
-  - Plan (user approved, 2026-12-30): simulate many games in code first, then the user plays the Windows app and reports what they notice. **Simulation done; the user's own play session is still to come.**
+  - Plan (user approved, 2026-12-30): simulate many games in code first, then the user plays the Windows app and reports what they notice. **Simulation done; the user's play session is under way, paused 2026-12-30.**
   - Simulated with the real services and dice (throwaway script, not in the repo): 5,000 games of up to 200 turns after the fixes, with idle, random and sensible players, with and without saving and reloading.
   - Fixed, with tests in `TestPlayFixTests`:
     - Loading a save broke the game: quest characters and the commander came back as separate copies, so members on a quest stayed deployed forever and quests eventually stopped appearing (300 of 300 simulated games). `Game` now reconnects them after loading.
@@ -43,6 +43,9 @@
     - A replacement commander never received the Commander title and rank.
     - Two cities could share a name, which crashed the game when a quest looked its city up.
   - Also fixed, by the user's decision: quests whose city has been destroyed crashed the game (see the design item below).
+  - From the user's play session (2026-12-30, all implemented): right arrow on Next Turn; the quest button is purple and pulses while a quest needs mandatory characters; quest slots labelled Mandatory/Optional; hand pointer over buttons; quest, city, faction and character screens centered at 600 px; standings on one line; victories and the sidebar score line removed; the score and the Earned Reputation tile count only reputation earned since the start; the starting Commander has 12 random skill points; 7 random starting cities, not ruled by the starting factions (the user may design more later); Father Samson, Angel Bane, Abdulahi Sable and Mark Caller each join at 2 above their faction's starting reputation (6, 6, 14, 14).
+  - Not yet confirmed in the app: the hand pointer, the pulse stopping, and the starting cities and Commander skills in a new game.
+  - Next: the user continues playing and reports what they notice.
   - Seen but not changed: alert text says "has been been killed/thwarted" and "a new commander has taking leadership"; a destroyed city's marauder alert can say "The The {band}'s rampage".
 
 ## Large-scale - REQUIRES USER APPROVAL

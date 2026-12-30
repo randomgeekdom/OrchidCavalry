@@ -17,8 +17,8 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Theory]
-        [InlineData(25, false)]
-        [InlineData(26, true)]
+        [InlineData(5, false)]
+        [InlineData(6, true)]
         [InlineData(27, true)]
         public void JoinsOnlyAtRequiredReputation(int reputation, bool joins)
         {
@@ -33,7 +33,7 @@ namespace OrchidCavalry.Services.Tests
         [Fact]
         public void DoesNotRejoinAfterDeath_EvenAfterReload()
         {
-            var game = NewGame(26);
+            var game = NewGame(6);
             FatherSamson.JoinIfReady(game);
             game.KillCharacter(game.Characters.Single(x => x.Id == FatherSamson.CharacterId));
 
@@ -60,7 +60,7 @@ namespace OrchidCavalry.Services.Tests
         [Fact]
         public async Task NextTurn_FatherSamsonJoinsOnce()
         {
-            var game = NewGame(26);
+            var game = NewGame(6);
             for (var i = 0; i < 8; i++)
             {
                 game.AddCharacter(new Character($"Member{i}", "Test"));

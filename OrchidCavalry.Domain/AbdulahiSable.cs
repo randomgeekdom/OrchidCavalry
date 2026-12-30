@@ -8,7 +8,7 @@ namespace OrchidCavalry.Domain
     /// </summary>
     public static class AbdulahiSable
     {
-        public const int RequiredReputation = 28;
+        public const int RequiredReputation = 14;
 
         public static readonly Guid CharacterId = new("e47c2a9b-1d6f-4e83-b05a-6f9d2c8e1a37");
 

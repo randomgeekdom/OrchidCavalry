@@ -26,8 +26,8 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Theory]
-        [InlineData(19, false)]
-        [InlineData(20, true)]
+        [InlineData(13, false)]
+        [InlineData(14, true)]
         [InlineData(21, true)]
         public void JoinsOnlyAtRequiredReputation(int reputation, bool joins)
         {
@@ -42,7 +42,7 @@ namespace OrchidCavalry.Services.Tests
         [Fact]
         public void DoesNotRejoinAfterDeath_EvenAfterReload()
         {
-            var game = NewGame(20);
+            var game = NewGame(14);
             MarkCaller.JoinIfReady(game);
             game.KillCharacter(game.Characters.Single(x => x.Id == MarkCaller.CharacterId));
 
@@ -73,7 +73,7 @@ namespace OrchidCavalry.Services.Tests
         [Fact]
         public void DryadExpress_SurvivesSaveAndLoad()
         {
-            var game = NewGame(20);
+            var game = NewGame(14);
             MarkCaller.JoinIfReady(game);
 
             var loaded = SaveAndLoad(game);
@@ -86,7 +86,7 @@ namespace OrchidCavalry.Services.Tests
         [Fact]
         public async Task NextTurn_MarkCallerJoinsOnce()
         {
-            var game = NewGame(20);
+            var game = NewGame(14);
             for (var i = 0; i < 8; i++)
             {
                 game.AddCharacter(new Character($"Member{i}", "Test"));

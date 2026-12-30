@@ -65,7 +65,7 @@
         <ScrollView Grid.Column="1" VerticalScrollBarVisibility="Default">
             <VerticalStackLayout
                 Padding="36,28,36,40"
-                HorizontalOptions="Center"
+                HorizontalOptions="Fill"
                 MaximumWidthRequest="1000"
                 Spacing="22">
 
@@ -89,43 +89,43 @@
                     Style="{StaticResource SectionTitle}"
                     Text="STANDINGS" />
 
-                <FlexLayout Wrap="Wrap">
-
-                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
+                <!--  Five equal tiles, always on one line  -->
+                <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="12">
+                    <Border Padding="12,14">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding Score}" />
                             <Label Style="{StaticResource SectionTitle}" Text="SCORE" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
+                    <Border Grid.Column="1" Padding="12,14">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding QuestsCompletedScore}" />
                             <Label Style="{StaticResource SectionTitle}" Text="QUESTS WON" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
+                    <Border Grid.Column="2" Padding="12,14">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding ReputationScore}" />
                             <Label Style="{StaticResource SectionTitle}" Text="REPUTATION" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
+                    <Border Grid.Column="3" Padding="12,14">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding VictoriesScore}" />
                             <Label Style="{StaticResource SectionTitle}" Text="VICTORIES" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
+                    <Border Grid.Column="4" Padding="12,14">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding TurnsSurvived}" />
                             <Label Style="{StaticResource SectionTitle}" Text="TURNS" />
                         </VerticalStackLayout>
                     </Border>
-                </FlexLayout>
+                </Grid>
 
                 <Border>
                     <VerticalStackLayout Spacing="10">

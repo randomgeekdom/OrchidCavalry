@@ -6,13 +6,15 @@
     xmlns:quests="clr-namespace:OrchidCavalry.Domain.Quests;assembly=OrchidCavalry.Domain"
     xmlns:vm="clr-namespace:OrchidCavalry.ViewModels"
     BackgroundColor="{StaticResource Night}"
+    Padding="28,0"
     Shell.NavBarIsVisible="False"
     Title="Current Quests">
 
-    <Grid RowDefinitions="Auto,*">
+    <!--  Centered, and never wider than 600  -->
+    <Grid MaximumWidthRequest="600" RowDefinitions="Auto,*">
 
         <Grid
-            Padding="28,22,28,10"
+            Padding="0,22,0,10"
             ColumnDefinitions="Auto,*"
             ColumnSpacing="18">
             <Button
@@ -29,7 +31,7 @@
 
         <Grid
             Grid.Row="1"
-            Padding="28,10,28,30"
+            Padding="0,10,0,30"
             RowDefinitions="Auto,Auto,Auto,Auto,*"
             RowSpacing="18">
 

@@ -4,13 +4,15 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     BackgroundColor="{StaticResource Night}"
+    Padding="28,0"
     Shell.NavBarIsVisible="False"
     Title="Cities">
 
-    <Grid RowDefinitions="Auto,*">
+    <!--  Centered, and never wider than 600  -->
+    <Grid MaximumWidthRequest="600" RowDefinitions="Auto,*">
 
         <Grid
-            Padding="28,22,28,10"
+            Padding="0,22,0,10"
             ColumnDefinitions="Auto,*"
             ColumnSpacing="18">
             <Button
@@ -27,7 +29,7 @@
 
         <CollectionView
             Grid.Row="1"
-            Margin="28,10,28,30"
+            Margin="0,10,0,30"
             ItemsSource="{Binding Cities}"
             SelectionMode="None">
             <CollectionView.ItemTemplate>

@@ -24,5 +24,29 @@ public partial class Dashboard : ContentPage
     {
         base.OnAppearing();
         this.DashboardViewModel.NotifyAll();
+        this.StartQuestPulse();
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        this.QuestButton.AbortAnimation(QuestPulseName);
+        this.QuestButton.Opacity = 1;
+    }
+
+    private const string QuestPulseName = "QuestPulse";
+
+    /// <summary>
+    /// The quest button slowly fades out and back in for as long as quests are available
+    /// </summary>
+    private void StartQuestPulse()
+    {
+        void SetOpacity(double value) => this.QuestButton.Opacity = this.QuestButton.IsEnabled ? value : 1;
+
+        new Animation
+        {
+            { 0, 0.5, new Animation(SetOpacity, 1, 0.4, Easing.SinInOut) },
+            { 0.5, 1, new Animation(SetOpacity, 0.4, 1, Easing.SinInOut) }
+        }.Commit(this.QuestButton, QuestPulseName, length: 1600, repeat: () => true);
     }
 }

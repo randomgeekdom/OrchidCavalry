@@ -29,10 +29,12 @@
                     Style="{StaticResource SectionTitle}"
                     Text="CAMPAIGN" />
 
+                <!--  Pulses while quests are available (see Dashboard.xaml.cs)  -->
                 <Button
+                    x:Name="QuestButton"
                     Command="{Binding ShowQuestPopupCommand}"
                     IsEnabled="{Binding AreQuestsAvailable}"
-                    Style="{StaticResource NavButton}"
+                    Style="{StaticResource QuestNavButton}"
                     Text="{Binding QuestButtonText}" />
                 <Button
                     Command="{Binding ShowCitiesPopupCommand}"

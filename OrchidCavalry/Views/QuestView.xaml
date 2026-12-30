@@ -65,11 +65,28 @@
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <ViewCell>
-                                <Button
-                                    Margin="0,4"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:QuestViewModel}}, Path=ChooseCharacterCommand}"
-                                    CommandParameter="{Binding Source={RelativeSource AncestorType={x:Type quests:QuestCharacterSlot}}}"
-                                    Text="{Binding Source={RelativeSource AncestorType={x:Type quests:QuestCharacterSlot}}}" />
+                                <Grid ColumnDefinitions="110,*">
+                                    <Label
+                                        Style="{StaticResource MutedLabel}"
+                                        Text="Optional"
+                                        VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger
+                                                Binding="{Binding IsMandatory}"
+                                                TargetType="Label"
+                                                Value="True">
+                                                <Setter Property="Text" Value="Mandatory" />
+                                                <Setter Property="TextColor" Value="{StaticResource GoldBright}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Button
+                                        Grid.Column="1"
+                                        Margin="0,4"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:QuestViewModel}}, Path=ChooseCharacterCommand}"
+                                        CommandParameter="{Binding Source={RelativeSource AncestorType={x:Type quests:QuestCharacterSlot}}}"
+                                        Text="{Binding Source={RelativeSource AncestorType={x:Type quests:QuestCharacterSlot}}}" />
+                                </Grid>
                             </ViewCell>
                         </DataTemplate>
                     </ListView.ItemTemplate>

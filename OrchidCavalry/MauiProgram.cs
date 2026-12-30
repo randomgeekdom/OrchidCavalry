@@ -32,6 +32,11 @@ public static class MauiProgram
                 root.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0xFF, 0x0C, 0x09, 0x10));
             }
         })));
+
+        // Show the hand pointer over every button.  WinUI only exposes an element's cursor to its subclasses, hence the reflection
+        var cursorProperty = typeof(Microsoft.UI.Xaml.UIElement).GetProperty("ProtectedCursor", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Microsoft.Maui.Handlers.ButtonHandler.Mapper.AppendToMapping("HandCursor", (handler, _) =>
+            cursorProperty?.SetValue(handler.PlatformView, Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Hand)));
 #endif
 
 #if DEBUG

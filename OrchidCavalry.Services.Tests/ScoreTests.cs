@@ -26,8 +26,8 @@ namespace OrchidCavalry.Services.Tests
 
             Assert.Equal(2, game.GetSuccessfulQuestCount());
             Assert.Equal(3, game.GetTotalFactionReputation());
-            Assert.Equal(2, game.GetTotalVictories());
-            Assert.Equal(11, game.GetScore());
+            // The character's victories decide their rank but are not part of the score
+            Assert.Equal(9, game.GetScore());
         }
 
         [Fact]

@@ -53,7 +53,6 @@
 
             <VerticalStackLayout Grid.Row="2" Spacing="12">
                 <BoxView Style="{StaticResource Rule}" />
-                <Label Style="{StaticResource MutedLabel}" Text="{Binding ScoreBreakdownText}" />
                 <Button
                     Command="{Binding EndTurnCommand}"
                     Style="{StaticResource PrimaryButton}"
@@ -89,8 +88,8 @@
                     Style="{StaticResource SectionTitle}"
                     Text="STANDINGS" />
 
-                <!--  Five equal tiles, always on one line  -->
-                <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="12">
+                <!--  Four equal tiles, always on one line  -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
                     <Border Padding="12,14">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding Score}" />
@@ -113,13 +112,6 @@
                     </Border>
 
                     <Border Grid.Column="3" Padding="12,14">
-                        <VerticalStackLayout Spacing="2">
-                            <Label Style="{StaticResource StatValue}" Text="{Binding VictoriesScore}" />
-                            <Label Style="{StaticResource SectionTitle}" Text="VICTORIES" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <Border Grid.Column="4" Padding="12,14">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding TurnsSurvived}" />
                             <Label Style="{StaticResource SectionTitle}" Text="TURNS" />

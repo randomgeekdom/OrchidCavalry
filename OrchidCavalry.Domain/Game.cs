@@ -248,14 +248,9 @@ namespace OrchidCavalry.Domain
         public int GetTotalFactionReputation() => this.Factions.Sum(x => x.OrchidCavalryReputation);
 
         /// <summary>
-        /// The total victories earned by the current members of the Orchid Cavalry
+        /// The sandbox score: won quests, faction reputation, and turns survived
         /// </summary>
-        public int GetTotalVictories() => this.Characters.Sum(x => x.Victories);
-
-        /// <summary>
-        /// The sandbox score: won quests, faction reputation, character victories, and turns survived
-        /// </summary>
-        public int GetScore() => this.GetSuccessfulQuestCount() + this.GetTotalFactionReputation() + this.GetTotalVictories() + this.TurnCount;
+        public int GetScore() => this.GetSuccessfulQuestCount() + this.GetTotalFactionReputation() + this.TurnCount;
 
         /// <summary>
         /// Remove a dead character.  Their vehicles go to the Cavalry's inventory,

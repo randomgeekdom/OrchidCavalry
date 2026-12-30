@@ -9,7 +9,7 @@ This document describes only what exists in the code. It does not invent or desc
 **Game state** (`OrchidCavalry.Domain.Game`)
 - Characters, cities, factions, quests, lost artifacts, the current commander, completed/successfully-completed quest IDs, the number of turns taken, and alerts displayed between turns.
 - Helpers to add/remove characters, cities, factions, and quests; to look up cities and factions by name; to adjust faction reputation; and to replace the leader with the highest-ranked, highest-skilled remaining member.
-- A derived `GetScore()` (plus per-component accessors) sums successfully-completed quests, total faction reputation, character victories, and turns survived.
+- A derived `GetScore()` (plus per-component accessors) sums successfully-completed quests, total faction reputation, and turns survived.
 
 **Characters** (`Character`)
 - First/last name, titles (including "Orchid Cavalry Commander"), skills with values plus enhanced/debilitated state, victories/defeats, collected artifacts, and a rank derived from victories (Recruit through General).
@@ -46,7 +46,7 @@ This document describes only what exists in the code. It does not invent or desc
 - A dark-fantasy skin defined in `Resources/Styles/Theme.xaml` (merged after `Colors.xaml`/`Styles.xaml`): night panel colours, gold accents, GreatVibes for page titles, OpenSans for body text. `Colors.xaml` holds the palette (`Night`, `Gold`, `Parchment`, ...); `Theme.xaml` holds the implicit `Label`/`Button`/`Border`/`Entry`/`Picker`/`ListView` styles plus keyed styles (`PageTitle`, `SectionTitle`, `StatValue`, `NavButton`, `PrimaryButton`, `GhostButton`).
 - The Shell navigation bar is hidden (`Shell.NavBarIsVisible="False"`), so each pushed page carries its own `‹ Back` button; the WinUI title bar is forced to the dark theme in `Platforms/Windows/App.xaml.cs`.
 - `MainPage`: title and start/exit.
-- `Dashboard`: fixed sidebar (quests, cities, factions, commander, and the end-turn/alert button with the score line) plus a main panel with the commander card and score tiles (score, quests won, reputation, victories, turns).
+- `Dashboard`: fixed sidebar (quests, cities, factions, commander, and the end-turn/alert button) plus a main panel with the commander card and score tiles (score, quests won, reputation, turns).
 - `CharacterView`, `QuestView`, `CitiesView`, `FactionView`, `ChoiceView`: full pages (ChoiceView is modal) with headings, card layouts, and back navigation.
 - Popup and view-model layer (`ViewModels/*`, `Services/*PopupService.cs`), wired up in `Registrations.cs` and `MauiProgram.cs`.
 
@@ -102,4 +102,4 @@ Unpackaged Windows runs resolve the custom fonts from the output directory, and 
 - There is no game-over condition by design: the game is an endless sandbox, and turns continue even if all characters die or all cities fall.
 - No quest awards artifacts yet; the only artifact in play is The Book of Duress, carried by Angel Bane.
 - 9 of the 15 defined skills are unused in quest resolution.
-- Progress is expressed as a score (successfully-completed quests, faction reputation, character victories, and turns survived) rather than a win/loss state.
+- Progress is expressed as a score (successfully-completed quests, faction reputation, and turns survived) rather than a win/loss state.

@@ -78,7 +78,7 @@ namespace OrchidCavalry.ViewModels
                 {
                     return $"Alerts ({game.Alerts.Count})";
                 }
-                else { return "Next Turn"; }
+                else { return "Next Turn →"; }
             }
         }
 

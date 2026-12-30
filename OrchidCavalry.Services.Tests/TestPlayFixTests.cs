@@ -2,6 +2,7 @@ using Newtonsoft.Json;
 using OrchidCavalry.Domain;
 using OrchidCavalry.Domain.Enumerations;
 using OrchidCavalry.Domain.Quests;
+using OrchidCavalry.Domain.Quests.Unique;
 using OrchidCavalry.Domain.Services;
 using Rollbard.Library.Rollers.Interfaces;
 
@@ -160,6 +161,22 @@ namespace OrchidCavalry.Services.Tests
 
             Assert.Empty(game.Quests);
             Assert.Equal("Questville has been destroyed. Recruit One Test, Recruit Two Test have returned home.", Assert.Single(game.Alerts).Message);
+        }
+
+        [Fact]
+        public async Task EndQuestsInDestroyedCities_UniqueQuestNeverComesBack()
+        {
+            var (game, _) = CreateGameWithQuest();
+            game.AddQuest(new BitzDenniganQuest("Questville"));
+            game.RemoveCityByName("Questville");
+            game.EndQuestsInDestroyedCities();
+            var city = game.AddNewCity("Elsewhere", game.Factions[0].Id, "Plain");
+
+            for (var i = 0; i < 50; i++)
+            {
+                var quest = await new UniqueQuestRetriever().GetUniqueQuestAsync(game, city);
+                Assert.NotEqual(BitzDenniganQuest.QuestId, quest!.Id);
+            }
         }
 
         private class RepeatingNameRoller : IMunicipalityNameRoller

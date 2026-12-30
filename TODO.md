@@ -42,7 +42,7 @@
     - Rank was compared alphabetically, so "lowest rank rolls first" and "highest rank becomes commander" were wrong (a Specialist outranked a General). Both now use `GetRankOrder`.
     - A replacement commander never received the Commander title and rank.
     - Two cities could share a name, which crashed the game when a quest looked its city up.
-  - Still crashes: a quest whose city has been destroyed (see the design item below).
+  - Also fixed, by the user's decision: quests whose city has been destroyed crashed the game (see the design item below).
   - Seen but not changed: alert text says "has been been killed/thwarted" and "a new commander has taking leadership"; a destroyed city's marauder alert can say "The The {band}'s rampage".
 
 ## Large-scale - REQUIRES USER APPROVAL
@@ -64,8 +64,9 @@
 
 These are open design topics: agent suggestions and the user's unfinished designs. The user owns all of them. `/next` can pick these, but only to start or resume a design session with the user: the agent asks questions one at a time and never decides anything itself. Any unfinished design belongs here so `/next` can pick it up. The exception is a design the user has parked as a future idea, which goes under Future ideas below.
 
-- [ ] **[design]** Quests in a destroyed city - found by the simulation on 2026-12-30. One city can have several quests at once; if a failed quest destroys it, the next Next Turn crashes the game when another quest there is evaluated (about 1% of 200-turn games with an active player, 2.5% with an idle one). Archaeological Expeditions already move to a newly founded city. Nothing is decided for the others.
-  - Next open question: what happens to the other quests (monster, marauder, unique) in a city that is destroyed, and to any characters on them?
+- [ ] **[design]** Quests in a destroyed city - found by the simulation on 2026-12-30: the game crashed when another quest in a destroyed city was evaluated. User decided (2026-12-30): monster, marauder and unique quests there **end, and any characters on them come home**. Archaeological Expeditions still move to a newly founded city. Implemented (`Game.EndQuestsInDestroyedCities`, test in `TestPlayFixTests`), which fixes the crash.
+  - Still undecided, currently following existing behavior: these quests end with no alert, and a unique quest ended this way counts as completed, so it never comes back.
+  - Next open question: should the player get an alert when a quest ends this way, and with what text? Then: can a unique quest ended this way appear again later?
 - [ ] **[design]** Marta Revelator, The Dreaded Dame (first adversary; they/them, even if the user slips) - design paused again 2026-12-14. Adversaries are a new concept. Decided:
   - **Arrival:** random (other triggers possible later): 1% chance, +1 point per turn, no cap, resets to 1% on arrival; any number can be active at once. Killed adversaries never return.
   - **Stats (fixed, approved):** Melee 2, Deduction 2, Destiny 2, Brawn 1, Resilience 1, Target 1, all others 0.

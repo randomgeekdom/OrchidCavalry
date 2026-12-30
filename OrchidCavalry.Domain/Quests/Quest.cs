@@ -461,7 +461,7 @@ namespace OrchidCavalry.Domain.Quests
         public bool IsCharacterLockedIn(Character character) =>
             this.HasStarted && this.GetFilledCharacterSlots().Any(x => x.Character!.Id == character.Id);
 
-        private void UnassignAllCharacters()
+        public void UnassignAllCharacters()
         {
             foreach (var slot in this.CharacterSlots)
             {

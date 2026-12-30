@@ -35,11 +35,20 @@ namespace OrchidCavalry.Services
             // Loop through quests and evaluate them
             foreach (var quest in game.Quests.ToList())
             {
+                // An earlier quest this turn may have destroyed this one's city, ending it
+                if (!game.Quests.Contains(quest))
+                {
+                    continue;
+                }
+
                 var alert = await quest.EvaluateQuestAsync(game, this.diceRoller);
                 if (alert != null)
                 {
                     game.AddAlert("Quest Ended", alert);
                 }
+
+                // Before any new city is founded, in case it reuses the destroyed city's name
+                game.EndQuestsInDestroyedCities();
 
                 // A destroyed city with an expedition near it is replaced by a newly founded one
                 await this.cityService.ReplaceDestroyedExpeditionCitiesAsync(game);

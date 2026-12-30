@@ -118,6 +118,36 @@ namespace OrchidCavalry.Services.Tests
             Assert.Single(game.Characters, x => x.IsCommander());
         }
 
+        [Fact]
+        public async Task NextTurn_QuestsInADestroyedCityEndAndTheirCharactersComeHome()
+        {
+            var quester = CreateMember("Quester", 0);
+            var game = new Game(CreateMember("Leader", 0));
+            var ruler = game.AddFaction("Rulers");
+            // Under 10 people, so the first failed quest always destroys it
+            game.AddNewCity("Doomed", ruler.Id, "Plain").Population = 5;
+            game.AddNewCity("Safe", ruler.Id, "Plain");
+            game.AddCharacter(quester);
+
+            var destroyer = MonsterQuest.Create("Goblin", "Doomed");
+            destroyer.Expiration = 1;
+            var attended = MarauderQuest.Create("Band", "Band Leader", "Doomed");
+            attended.AssignCharacter(attended.CharacterSlots[0], quester);
+            attended.Start();
+            var elsewhere = MonsterQuest.Create("Goblin", "Safe");
+            game.AddQuest(destroyer);
+            game.AddQuest(attended);
+            game.AddQuest(elsewhere);
+
+            await new GameplayService(new StubCharacterService(), new DiceRoller(), new NoOpQuestService(), new NoOpCityService()).NextTurnAsync(game);
+
+            Assert.DoesNotContain(game.Cities, x => x.Name == "Doomed");
+            Assert.Same(elsewhere, Assert.Single(game.Quests));
+            Assert.False(quester.IsDeployed);
+            Assert.Contains(quester, game.Characters);
+            Assert.DoesNotContain(attended.Id, game.SuccessfulQuestIds);
+        }
+
         private class RepeatingNameRoller : IMunicipalityNameRoller
         {
             private int count;

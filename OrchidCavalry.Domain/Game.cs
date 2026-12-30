@@ -400,6 +400,23 @@ namespace OrchidCavalry.Domain
             this.Cities.Remove(GetCityByName(cityName));
         }
 
+        /// <summary>
+        /// Quests in a destroyed city end, and any characters on them come home.
+        /// Archaeological expeditions are left alone: they move to a newly founded city instead
+        /// </summary>
+        public void EndQuestsInDestroyedCities()
+        {
+            var orphaned = this.Quests
+                .Where(x => x is not ArchaeologicalExpeditionQuest && !this.Cities.Any(y => y.Name == x.CityName))
+                .ToList();
+
+            foreach (var quest in orphaned)
+            {
+                quest.UnassignAllCharacters();
+                this.RemoveQuest(quest);
+            }
+        }
+
         public void RemoveQuest(Quest quest, bool wasSuccessful = false)
         {
             this.CompletedQuestIds.Add(quest.Id);

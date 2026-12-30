@@ -19,6 +19,20 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Fact]
+        public void CreateStartingCommander_Has12SkillPoints()
+        {
+            var service = new CharacterService(new FakeNameRoller(), new DiceRoller());
+
+            for (var i = 0; i < 100; i++)
+            {
+                var commander = service.CreateStartingCommander("Boyd");
+
+                Assert.Equal("Boyd Orchid", commander.GetName());
+                Assert.Equal(12, commander.Skills.Sum(x => (int)x.Value));
+            }
+        }
+
+        [Fact]
         public void AddRandomSkillPoints_EachPointGoesToTheRolledSkill()
         {
             var diceRoller = new FakeDiceRoller();

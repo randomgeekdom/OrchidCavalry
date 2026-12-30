@@ -62,6 +62,8 @@ namespace OrchidCavalry.Services.Tests
     internal class StubCharacterService : ICharacterService
     {
         public Character GenerateCharacter() => new Character("Conscript", "Test");
+
+        public Character CreateStartingCommander(string firstName) => new Character(firstName, "Orchid");
     }
 
     internal class FakeMunicipalityNameRoller : IMunicipalityNameRoller

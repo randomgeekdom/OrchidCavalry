@@ -32,9 +32,12 @@
             Margin="0,10,0,30"
             ItemsSource="{Binding Cities}"
             SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout ItemSpacing="10" Orientation="Vertical" />
+            </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Margin="0,0,0,10">
+                    <Border>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
                             <VerticalStackLayout Spacing="4">
                                 <Label Style="{StaticResource CardTitle}" Text="{Binding Name}" />

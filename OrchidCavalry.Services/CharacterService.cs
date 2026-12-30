@@ -10,6 +10,21 @@ namespace OrchidCavalry.Services
         private readonly INameRoller nameRoller = nameRoller;
 
         /// <summary>
+        /// The skill points a new game's Commander starts with
+        /// </summary>
+        public const int StartingCommanderSkillPoints = 12;
+
+        /// <summary>
+        /// Create the Commander a new game starts with, their skill points spread randomly across their skills
+        /// </summary>
+        public Character CreateStartingCommander(string firstName)
+        {
+            var character = new Character(firstName, "Orchid");
+            character.AddRandomSkillPoints(StartingCommanderSkillPoints, this.diceRoller);
+            return character;
+        }
+
+        /// <summary>
         /// Generate a conscript: a random name and a d6 of skill points spread randomly across their skills
         /// </summary>
         /// <returns>The new character</returns>

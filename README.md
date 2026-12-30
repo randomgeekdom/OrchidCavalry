@@ -37,7 +37,7 @@ This document describes only what exists in the code. It does not invent or desc
 - d20-based roll with enhanced/debilitated advantage/disadvantage, mapping results to Catastrophe, Fail, MinorSuccess, Success, or PerfectSuccess.
 
 **Turn flow** (`GameplayService.NextTurnAsync`)
-- Advances the turn counter, evaluates every active quest, generates new quests for undeployed characters, conscripts new members when the cavalry falls below 8, and replaces the commander if the current one is gone. Each turn ends by saving the game.
+- Advances the turn counter, evaluates every active quest, generates new quests for undeployed characters, conscripts new members when the cavalry falls below 8 (a new game's Commander starts with 12 skill points spread randomly; conscripts have 1 to 6), and replaces the commander if the current one is gone. Each turn ends by saving the game.
 
 **Saving** (`GameSaver`, `IGameSaver`)
 - Serializes the game to `orchid.sav` in the app data directory using Newtonsoft.Json (`TypeNameHandling.Auto`), keeping a `.backup` of the previous save.

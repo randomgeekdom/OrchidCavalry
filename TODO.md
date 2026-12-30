@@ -65,8 +65,8 @@
 These are open design topics: agent suggestions and the user's unfinished designs. The user owns all of them. `/next` can pick these, but only to start or resume a design session with the user: the agent asks questions one at a time and never decides anything itself. Any unfinished design belongs here so `/next` can pick it up. The exception is a design the user has parked as a future idea, which goes under Future ideas below.
 
 - [ ] **[design]** Quests in a destroyed city - found by the simulation on 2026-12-30: the game crashed when another quest in a destroyed city was evaluated. User decided (2026-12-30): monster, marauder and unique quests there **end, and any characters on them come home**. Archaeological Expeditions still move to a newly founded city. Implemented (`Game.EndQuestsInDestroyedCities`, test in `TestPlayFixTests`), which fixes the crash.
-  - Still undecided, currently following existing behavior: these quests end with no alert, and a unique quest ended this way counts as completed, so it never comes back.
-  - Next open question: should the player get an alert when a quest ends this way, and with what text? Then: can a unique quest ended this way appear again later?
+  - Alert (user decided, 2026-12-30): only when characters were on the quest; header "Quest Ended", text "{city} has been destroyed. {characters} have returned home." ("has" for one character). The wording was a random pick among three suggestions. Implemented.
+  - Next open question: can a unique quest ended this way appear again later? For now it counts as completed, so it never comes back.
 - [ ] **[design]** Marta Revelator, The Dreaded Dame (first adversary; they/them, even if the user slips) - design paused again 2026-12-14. Adversaries are a new concept. Decided:
   - **Arrival:** random (other triggers possible later): 1% chance, +1 point per turn, no cap, resets to 1% on arrival; any number can be active at once. Killed adversaries never return.
   - **Stats (fixed, approved):** Melee 2, Deduction 2, Destiny 2, Brawn 1, Resilience 1, Target 1, all others 0.

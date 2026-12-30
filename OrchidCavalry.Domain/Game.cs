@@ -401,7 +401,7 @@ namespace OrchidCavalry.Domain
         }
 
         /// <summary>
-        /// Quests in a destroyed city end, and any characters on them come home.
+        /// Quests in a destroyed city end, and any characters on them come home, with an alert.  With nobody on it, a quest ends silently.
         /// Archaeological expeditions are left alone: they move to a newly founded city instead
         /// </summary>
         public void EndQuestsInDestroyedCities()
@@ -412,6 +412,12 @@ namespace OrchidCavalry.Domain
 
             foreach (var quest in orphaned)
             {
+                var party = quest.GetFilledCharacterSlots().Select(x => x.Character!.GetNameAndRank()).ToList();
+                if (party.Count > 0)
+                {
+                    this.AddAlert("Quest Ended", $"{quest.CityName} has been destroyed. {string.Join(", ", party)} {(party.Count == 1 ? "has" : "have")} returned home.");
+                }
+
                 quest.UnassignAllCharacters();
                 this.RemoveQuest(quest);
             }

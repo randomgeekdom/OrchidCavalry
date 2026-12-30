@@ -146,6 +146,20 @@ namespace OrchidCavalry.Services.Tests
             Assert.False(quester.IsDeployed);
             Assert.Contains(quester, game.Characters);
             Assert.DoesNotContain(attended.Id, game.SuccessfulQuestIds);
+            Assert.Single(game.Alerts, x => x.Header == "Quest Ended" && x.Message == "Doomed has been destroyed. Recruit Quester Test has returned home.");
+        }
+
+        [Fact]
+        public void EndQuestsInDestroyedCities_AlertsOnlyForQuestsWithCharacters()
+        {
+            var (game, _) = CreateGameWithQuest(CreateMember("One", 0), CreateMember("Two", 0));
+            game.AddQuest(MonsterQuest.Create("Troll", "Questville"));
+            game.RemoveCityByName("Questville");
+
+            game.EndQuestsInDestroyedCities();
+
+            Assert.Empty(game.Quests);
+            Assert.Equal("Questville has been destroyed. Recruit One Test, Recruit Two Test have returned home.", Assert.Single(game.Alerts).Message);
         }
 
         private class RepeatingNameRoller : IMunicipalityNameRoller

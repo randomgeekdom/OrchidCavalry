@@ -88,8 +88,8 @@
                     Style="{StaticResource SectionTitle}"
                     Text="STANDINGS" />
 
-                <!--  Four equal tiles, always on one line  -->
-                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+                <!--  Four tiles, always on one line; Earned Reputation is wider to fit its label  -->
+                <Grid ColumnDefinitions="*,*,1.4*,*" ColumnSpacing="12">
                     <Border Padding="12,14">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding Score}" />
@@ -107,7 +107,7 @@
                     <Border Grid.Column="2" Padding="12,14">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding ReputationScore}" />
-                            <Label Style="{StaticResource SectionTitle}" Text="REPUTATION" />
+                            <Label Style="{StaticResource SectionTitle}" Text="EARNED REPUTATION" />
                         </VerticalStackLayout>
                     </Border>
 

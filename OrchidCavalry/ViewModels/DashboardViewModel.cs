@@ -101,7 +101,7 @@ namespace OrchidCavalry.ViewModels
 
         public int QuestsCompletedScore => this.Game?.GetSuccessfulQuestCount() ?? 0;
 
-        public int ReputationScore => this.Game?.GetTotalFactionReputation() ?? 0;
+        public int ReputationScore => this.Game?.GetEarnedFactionReputation() ?? 0;
 
         public int Score => this.Game?.GetScore() ?? 0;
 

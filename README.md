@@ -46,7 +46,7 @@ This document describes only what exists in the code. It does not invent or desc
 - A dark-fantasy skin defined in `Resources/Styles/Theme.xaml` (merged after `Colors.xaml`/`Styles.xaml`): night panel colours, gold accents, GreatVibes for page titles, OpenSans for body text. `Colors.xaml` holds the palette (`Night`, `Gold`, `Parchment`, ...); `Theme.xaml` holds the implicit `Label`/`Button`/`Border`/`Entry`/`Picker`/`ListView` styles plus keyed styles (`PageTitle`, `SectionTitle`, `StatValue`, `NavButton`, `PrimaryButton`, `GhostButton`).
 - The Shell navigation bar is hidden (`Shell.NavBarIsVisible="False"`), so each pushed page carries its own `‹ Back` button; the WinUI title bar is forced to the dark theme in `Platforms/Windows/App.xaml.cs`.
 - `MainPage`: title and start/exit.
-- `Dashboard`: fixed sidebar (quests, cities, factions, commander, and the end-turn/alert button) plus a main panel with the commander card and score tiles (score, quests won, reputation, turns).
+- `Dashboard`: fixed sidebar (quests, cities, factions, commander, and the end-turn/alert button) plus a main panel with the commander card and score tiles (score, quests won, earned reputation, turns).
 - `CharacterView`, `QuestView`, `CitiesView`, `FactionView`, `ChoiceView`: full pages (ChoiceView is modal) with headings, card layouts, and back navigation.
 - Popup and view-model layer (`ViewModels/*`, `Services/*PopupService.cs`), wired up in `Registrations.cs` and `MauiProgram.cs`.
 

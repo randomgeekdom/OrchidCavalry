@@ -35,6 +35,15 @@
 - [x] **[medium] Replace placeholder tests** - Replaced `UnitTest1` with real xunit coverage: dice roller output, quest resolution (success & death), commander replacement via `GameplayService.NextTurnAsync`, and faction reputation. Added project references to Domain/Services and retargeted test project to net8.0; smoke-tested 13 passing tests.
 - [x] **[medium] Retarget projects to .NET 10** - move Domain, Services, Services.Tests (and app if workloads permit) from net8.0 to net10.0 and verify build/test. - Retargeted `OrchidCavalry.Domain`, `OrchidCavalry.Services`, `OrchidCavalry.Services.Tests` to `net10.0`, and the MAUI app to `net10.0-android;net10.0-ios;net10.0-maccatalyst` (+ `net10.0-windows10.0.19041.0` on Windows). README project table and run command updated to match. Domain and Services build cleanly, all 17 tests pass on net10.0, and the app now builds for the Windows target with the installed .NET 10 MAUI workloads (the earlier `$(MauiVersion)` restore failure is gone). Remaining app warnings are pre-existing MAUI deprecations (`Application.MainPage`, `Page.DisplayAlert`). The dead `OrchidCavalry.Models*` projects were left on net7.0 since they are not part of this item.
 - [ ] **[large] Test play**
+  - Plan (user approved, 2026-12-30): simulate many games in code first, then the user plays the Windows app and reports what they notice. **Simulation done; the user's own play session is still to come.**
+  - Simulated with the real services and dice (throwaway script, not in the repo): 5,000 games of up to 200 turns after the fixes, with idle, random and sensible players, with and without saving and reloading.
+  - Fixed, with tests in `TestPlayFixTests`:
+    - Loading a save broke the game: quest characters and the commander came back as separate copies, so members on a quest stayed deployed forever and quests eventually stopped appearing (300 of 300 simulated games). `Game` now reconnects them after loading.
+    - Rank was compared alphabetically, so "lowest rank rolls first" and "highest rank becomes commander" were wrong (a Specialist outranked a General). Both now use `GetRankOrder`.
+    - A replacement commander never received the Commander title and rank.
+    - Two cities could share a name, which crashed the game when a quest looked its city up.
+  - Still crashes: a quest whose city has been destroyed (see the design item below).
+  - Seen but not changed: alert text says "has been been killed/thwarted" and "a new commander has taking leadership"; a destroyed city's marauder alert can say "The The {band}'s rampage".
 
 ## Large-scale - REQUIRES USER APPROVAL
 
@@ -55,6 +64,8 @@
 
 These are open design topics: agent suggestions and the user's unfinished designs. The user owns all of them. `/next` can pick these, but only to start or resume a design session with the user: the agent asks questions one at a time and never decides anything itself. Any unfinished design belongs here so `/next` can pick it up. The exception is a design the user has parked as a future idea, which goes under Future ideas below.
 
+- [ ] **[design]** Quests in a destroyed city - found by the simulation on 2026-12-30. One city can have several quests at once; if a failed quest destroys it, the next Next Turn crashes the game when another quest there is evaluated (about 1% of 200-turn games with an active player, 2.5% with an idle one). Archaeological Expeditions already move to a newly founded city. Nothing is decided for the others.
+  - Next open question: what happens to the other quests (monster, marauder, unique) in a city that is destroyed, and to any characters on them?
 - [ ] **[design]** Marta Revelator, The Dreaded Dame (first adversary; they/them, even if the user slips) - design paused again 2026-12-14. Adversaries are a new concept. Decided:
   - **Arrival:** random (other triggers possible later): 1% chance, +1 point per turn, no cap, resets to 1% on arrival; any number can be active at once. Killed adversaries never return.
   - **Stats (fixed, approved):** Melee 2, Deduction 2, Destiny 2, Brawn 1, Resilience 1, Target 1, all others 0.

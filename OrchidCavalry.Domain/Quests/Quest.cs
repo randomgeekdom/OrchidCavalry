@@ -172,7 +172,7 @@ namespace OrchidCavalry.Domain.Quests
         {
             while (this.GetFilledCharacterSlots().Any())
             {
-                foreach (var characterSlot in this.GetFilledCharacterSlots().OrderBy(x => x.Character?.GetRank()).ToArray())
+                foreach (var characterSlot in this.GetFilledCharacterSlots().OrderBy(x => x.Character!.GetRankOrder()).ToArray())
                 {
                     // The slot may have emptied earlier in this pass (e.g. Abdulahi Sable died attempting a revive)
                     if (characterSlot.Character == null)

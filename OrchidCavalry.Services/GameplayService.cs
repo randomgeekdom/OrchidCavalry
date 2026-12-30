@@ -98,6 +98,7 @@ namespace OrchidCavalry.Services
                     else
                     {
                         game.Alerts.Add(new Alert("A New Commander", $"Having lost Commander {previousCommander?.GetName()}, a new commander has taking leadership of the Orchid Cavalry: {game.Commander.GetNameAndRank()}"));
+                        game.Commander.MakeCommander();
                     }
                 }
             });

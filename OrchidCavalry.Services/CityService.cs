@@ -55,7 +55,14 @@ namespace OrchidCavalry.Services
                 others = others.Distinct().Where(x => x != rulingFactionId).ToList();
             }
 
-            return game.AddNewCity(this.nameRoller.Get(), rulingFactionId, this.biomeRoller.Get(), others);
+            // Quests find their city by its name, so no two cities can share one
+            var name = this.nameRoller.Get();
+            for (var attempt = 0; attempt < 100 && game.Cities.Any(x => x.Name == name); attempt++)
+            {
+                name = this.nameRoller.Get();
+            }
+
+            return game.AddNewCity(name, rulingFactionId, this.biomeRoller.Get(), others);
         }
 
         public async Task ReplaceDestroyedExpeditionCitiesAsync(Game game)

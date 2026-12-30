@@ -1,0 +1,144 @@
+using Newtonsoft.Json;
+using OrchidCavalry.Domain;
+using OrchidCavalry.Domain.Enumerations;
+using OrchidCavalry.Domain.Quests;
+using OrchidCavalry.Domain.Services;
+using Rollbard.Library.Rollers.Interfaces;
+
+namespace OrchidCavalry.Services.Tests
+{
+    /// <summary>
+    /// Bugs found by simulating whole games (the Test play item)
+    /// </summary>
+    public class TestPlayFixTests
+    {
+        private static Game SaveAndLoad(Game game)
+        {
+            // The same settings GameSaver uses
+            var settings = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.Auto };
+            return JsonConvert.DeserializeObject<Game>(JsonConvert.SerializeObject(game, settings), settings)!;
+        }
+
+        private static Character CreateMember(string name, int victories)
+        {
+            var character = new Character(name, "Test") { Victories = victories };
+            character.UpdateCharacterSkillValue(Skill.Melee, 1);
+            return character;
+        }
+
+        private static (Game Game, Quest Quest) CreateGameWithQuest(params Character[] party)
+        {
+            var game = new Game(CreateMember("Leader", 0));
+            var ruler = game.AddFaction("Rulers");
+            game.AddNewCity("Questville", ruler.Id, "Plain");
+            var quest = MonsterQuest.Create("Goblin", "Questville");
+            game.AddQuest(quest);
+
+            for (var i = 0; i < party.Length; i++)
+            {
+                game.AddCharacter(party[i]);
+                quest.AssignCharacter(quest.CharacterSlots[i], party[i]);
+            }
+
+            return (game, quest);
+        }
+
+        [Fact]
+        public void Load_CommanderAndQuestCharactersAreTheMembersThemselves()
+        {
+            var (game, _) = CreateGameWithQuest(CreateMember("Quester", 0));
+
+            var loaded = SaveAndLoad(game);
+
+            Assert.Same(loaded.Characters.Single(x => x.FirstName == "Leader"), loaded.Commander);
+            var slot = Assert.Single(loaded.Quests.Single().GetFilledCharacterSlots());
+            Assert.Same(loaded.Characters.Single(x => x.FirstName == "Quester"), slot.Character);
+            Assert.True(slot.Character!.IsDeployed);
+            Assert.False(loaded.Commander!.IsDeployed);
+        }
+
+        [Fact]
+        public async Task Load_QuestResultsReachTheMember()
+        {
+            var (game, _) = CreateGameWithQuest(CreateMember("Quester", 0));
+            var loaded = SaveAndLoad(game);
+            var quest = loaded.Quests.Single();
+            quest.Start();
+            quest.ResolutionTime = 1;
+
+            await quest.EvaluateQuestAsync(loaded, new FakeDiceRoller(DieResult.Success));
+
+            var member = loaded.Characters.Single(x => x.FirstName == "Quester");
+            Assert.False(member.IsDeployed);
+            Assert.Equal(1, member.Victories);
+        }
+
+        [Fact]
+        public async Task Quest_LowestRankRollsFirst()
+        {
+            // Alphabetically "Captain" comes before "Recruit", but a Recruit is the lower rank
+            var captain = CreateMember("Cap", 109);
+            var recruit = CreateMember("Rec", 0);
+            Assert.Equal("Captain", captain.GetRank());
+            var (game, quest) = CreateGameWithQuest(captain, recruit);
+            quest.Start();
+            quest.ResolutionTime = 1;
+
+            await quest.EvaluateQuestAsync(game, new FakeDiceRoller(DieResult.Success));
+
+            Assert.Equal(1, recruit.Victories);
+            Assert.Equal(109, captain.Victories);
+        }
+
+        [Fact]
+        public void ReplaceLeader_PicksTheHighestRank()
+        {
+            // Alphabetically "Specialist" comes after "General", but a General is the higher rank
+            var game = new Game();
+            var specialist = CreateMember("Spec", 11);
+            var general = CreateMember("Gen", 500);
+            Assert.Equal("Specialist", specialist.GetRank());
+            Assert.Equal("General", general.GetRank());
+            game.AddCharacter(specialist);
+            game.AddCharacter(general);
+
+            Assert.Same(general, game.ReplaceLeader());
+        }
+
+        [Fact]
+        public async Task NextTurn_ReplacementCommanderHoldsTheCommanderRank()
+        {
+            var game = new Game(CreateMember("Old", 0));
+            game.AddCharacter(CreateMember("New", 0));
+            game.KillCharacter(game.Commander!);
+
+            await new GameplayService(new StubCharacterService(), new DiceRoller(), new NoOpQuestService(), new NoOpCityService()).NextTurnAsync(game);
+
+            Assert.True(game.Commander!.IsCommander());
+            Assert.Single(game.Characters, x => x.IsCommander());
+        }
+
+        private class RepeatingNameRoller : IMunicipalityNameRoller
+        {
+            private int count;
+
+            // Every name comes up twice in a row
+            public string Get() => $"City{count++ / 2}";
+        }
+
+        [Fact]
+        public async Task NewCities_NeverShareAName()
+        {
+            var game = new Game();
+            var service = new CityService(new RepeatingNameRoller(), new FakeFactionRoller(), new FakeBiomeRoller());
+
+            for (var i = 0; i < 50; i++)
+            {
+                await service.GetUnthreatenedRandomCityAsync(game);
+            }
+
+            Assert.True(game.Cities.Count > 1);
+            Assert.Equal(game.Cities.Count, game.Cities.Select(x => x.Name).Distinct().Count());
+        }
+    }
+}

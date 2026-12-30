@@ -3,6 +3,7 @@ using OrchidCavalry.Domain.Enumerations;
 using OrchidCavalry.Domain.Quests;
 using OrchidCavalry.Domain.Quests.FactionQuests;
 using OrchidCavalry.Domain.Services;
+using System.Runtime.Serialization;
 
 namespace OrchidCavalry.Domain
 {
@@ -306,6 +307,29 @@ namespace OrchidCavalry.Domain
         }
 
         /// <summary>
+        /// A save holds a separate copy of a character everywhere they appear.  After loading, point the commander and every quest slot
+        /// back at the member in Characters, so what happens to them on a quest happens to the member
+        /// </summary>
+        [OnDeserialized]
+        private void RestoreCharacterReferences(StreamingContext context)
+        {
+            this.Commander = this.FindMember(this.Commander) ?? this.Commander;
+
+            var filledSlots = this.Quests.SelectMany(x => x.GetFilledCharacterSlots()).ToList();
+            foreach (var slot in filledSlots)
+            {
+                slot.Character = this.FindMember(slot.Character) ?? slot.Character;
+            }
+
+            foreach (var member in this.Characters)
+            {
+                member.IsDeployed = filledSlots.Any(x => x.Character!.Id == member.Id);
+            }
+        }
+
+        private Character? FindMember(Character? character) => this.Characters.FirstOrDefault(x => x.Id == character?.Id);
+
+        /// <summary>
         /// Whether the character can give or take vehicles: not while they are on a quest that has started
         /// </summary>
         public bool CanCharacterMoveVehicles(Character character) => !this.Quests.Any(x => x.IsCharacterLockedIn(character));
@@ -391,6 +415,6 @@ namespace OrchidCavalry.Domain
         /// Replace the leader.  Takes the highest ranking highest skilled member
         /// </summary>
         /// <returns></returns>
-        public Character? ReplaceLeader() => this.Characters.OrderByDescending(x => x.GetRank()).ThenByDescending(x => x.Skills.Sum(y => y.Value.Value)).FirstOrDefault();
+        public Character? ReplaceLeader() => this.Characters.OrderByDescending(x => x.GetRankOrder()).ThenByDescending(x => x.Skills.Sum(y => y.Value.Value)).FirstOrDefault();
     }
 }

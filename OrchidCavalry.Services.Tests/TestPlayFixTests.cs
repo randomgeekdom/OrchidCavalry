@@ -179,6 +179,23 @@ namespace OrchidCavalry.Services.Tests
             }
         }
 
+        [Fact]
+        public void NeedsMandatoryCharacters_UntilEnoughAreAssignedOrTheQuestStarts()
+        {
+            var quest = new FungalsaurQuest("Questville");
+            Assert.True(quest.NeedsMandatoryCharacters());
+
+            quest.AssignCharacter(quest.CharacterSlots[0], CreateMember("One", 0));
+            Assert.True(quest.NeedsMandatoryCharacters());
+
+            quest.AssignCharacter(quest.CharacterSlots[1], CreateMember("Two", 0));
+            Assert.False(quest.NeedsMandatoryCharacters());
+
+            var started = MonsterQuest.Create("Goblin", "Questville");
+            started.Start();
+            Assert.False(started.NeedsMandatoryCharacters());
+        }
+
         private class RepeatingNameRoller : IMunicipalityNameRoller
         {
             private int count;

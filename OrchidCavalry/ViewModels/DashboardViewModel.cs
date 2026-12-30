@@ -39,6 +39,11 @@ namespace OrchidCavalry.ViewModels
 
         }
 
+        /// <summary>
+        /// Whether any quest still needs mandatory characters
+        /// </summary>
+        public bool DoQuestsNeedCharacters => this.game?.Quests?.Any(x => x.NeedsMandatoryCharacters()) == true;
+
         public bool AreQuestsAvailable => (game?.Quests?.Count ?? 0) > 0;
 
         /// <summary>

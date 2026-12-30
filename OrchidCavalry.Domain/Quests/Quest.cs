@@ -70,7 +70,7 @@ namespace OrchidCavalry.Domain.Quests
                     return null;
                 }
 
-                if (this.GetFilledCharacterSlots().Count() < this.GetRequiredNumberOfCharacters())
+                if (this.NeedsMandatoryCharacters())
                 {
                     // Not enough characters: the quest doesn't happen, and its fail state runs as usual
                     var failText = await this.EvaluateFailStateAsync(game, diceRoller);
@@ -474,6 +474,11 @@ namespace OrchidCavalry.Domain.Quests
         public int GetMaxNumberOfCharacters() => this.CharacterSlots.Count;
 
         public abstract List<QuestResolution> GetQuestResolutions(Game game);
+
+        /// <summary>
+        /// Whether the quest is still in prep without enough characters to go ahead
+        /// </summary>
+        public bool NeedsMandatoryCharacters() => !this.HasStarted && this.GetFilledCharacterSlots().Count() < this.GetRequiredNumberOfCharacters();
 
         public int GetRequiredNumberOfCharacters() => this.CharacterSlots.Where(x => x.IsMandatory).Count();
 

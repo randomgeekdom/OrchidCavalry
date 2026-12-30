@@ -29,7 +29,7 @@
                     Style="{StaticResource SectionTitle}"
                     Text="CAMPAIGN" />
 
-                <!--  Pulses while quests are available (see Dashboard.xaml.cs)  -->
+                <!--  Pulses while a quest needs mandatory characters (see Dashboard.xaml.cs)  -->
                 <Button
                     x:Name="QuestButton"
                     Command="{Binding ShowQuestPopupCommand}"
@@ -91,35 +91,35 @@
 
                 <FlexLayout Wrap="Wrap">
 
-                    <Border Margin="0,0,12,12" MinimumWidthRequest="184">
+                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding Score}" />
                             <Label Style="{StaticResource SectionTitle}" Text="SCORE" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Margin="0,0,12,12" MinimumWidthRequest="184">
+                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding QuestsCompletedScore}" />
                             <Label Style="{StaticResource SectionTitle}" Text="QUESTS WON" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Margin="0,0,12,12" MinimumWidthRequest="184">
+                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding ReputationScore}" />
                             <Label Style="{StaticResource SectionTitle}" Text="REPUTATION" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Margin="0,0,12,12" MinimumWidthRequest="184">
+                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding VictoriesScore}" />
                             <Label Style="{StaticResource SectionTitle}" Text="VICTORIES" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Margin="0,0,12,12" MinimumWidthRequest="184">
+                    <Border Margin="0,0,12,12" FlexLayout.Shrink="0" MinimumWidthRequest="184">
                         <VerticalStackLayout Spacing="2">
                             <Label Style="{StaticResource StatValue}" Text="{Binding TurnsSurvived}" />
                             <Label Style="{StaticResource SectionTitle}" Text="TURNS" />
@@ -135,6 +135,7 @@
                                 <DataTemplate x:DataType="m:Character">
                                     <Button
                                         Margin="0,0,10,6"
+                                        FlexLayout.Shrink="0"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DashboardViewModel}}, Path=ShowCharacterPopupCommand, x:DataType=vm:DashboardViewModel}"
                                         CommandParameter="{Binding .}"
                                         Style="{StaticResource GhostButton}"

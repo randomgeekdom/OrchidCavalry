@@ -37,16 +37,16 @@ public partial class Dashboard : ContentPage
     private const string QuestPulseName = "QuestPulse";
 
     /// <summary>
-    /// The quest button slowly fades out and back in for as long as quests are available
+    /// The quest button slowly fades out and back in for as long as a quest still needs mandatory characters
     /// </summary>
     private void StartQuestPulse()
     {
-        void SetOpacity(double value) => this.QuestButton.Opacity = this.QuestButton.IsEnabled ? value : 1;
+        void SetOpacity(double value) => this.QuestButton.Opacity = this.DashboardViewModel.DoQuestsNeedCharacters ? value : 1;
 
         new Animation
         {
-            { 0, 0.5, new Animation(SetOpacity, 1, 0.4, Easing.SinInOut) },
-            { 0.5, 1, new Animation(SetOpacity, 0.4, 1, Easing.SinInOut) }
+            { 0, 0.5, new Animation(SetOpacity, 1, 0.6, Easing.SinInOut) },
+            { 0.5, 1, new Animation(SetOpacity, 0.6, 1, Easing.SinInOut) }
         }.Commit(this.QuestButton, QuestPulseName, length: 1600, repeat: () => true);
     }
 }

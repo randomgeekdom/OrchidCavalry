@@ -69,6 +69,8 @@ These are open design topics: agent suggestions and the user's unfinished design
   - Unique quests (user decided, 2026-12-30): one ended this way is gone for good, as already implemented; test added. Design finished.
 - [ ] **[design]** New app icon - the user noticed while test playing (2026-12-30) that the app still has the default .NET icon. The icon is `Resources/AppIcon/appicon.svg` (background) and `appiconfg.svg` (foreground), with the template's purple `#512BD4` as its colour in `OrchidCavalry.csproj`.
   - Next open question: what should the new icon look like, or does the user have artwork to use?
+- [ ] **[design]** Background music - requested by the user while test playing (2026-12-30). Nothing is decided yet.
+  - Next open question: what music should play, and does the user have tracks to use?
 - [ ] **[design]** Marta Revelator, The Dreaded Dame (first adversary; they/them, even if the user slips) - design paused again 2026-12-14. Adversaries are a new concept. Decided:
   - **Arrival:** random (other triggers possible later): 1% chance, +1 point per turn, no cap, resets to 1% on arrival; any number can be active at once. Killed adversaries never return.
   - **Stats (fixed, approved):** Melee 2, Deduction 2, Destiny 2, Brawn 1, Resilience 1, Target 1, all others 0.

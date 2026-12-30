@@ -33,7 +33,8 @@
             ItemsSource="{Binding Factions}"
             SelectionMode="None">
             <CollectionView.ItemsLayout>
-                <LinearItemsLayout ItemSpacing="10" Orientation="Vertical" />
+                <!--  Windows puts the spacing on both sides of each card, so this is a gap of 10  -->
+                <LinearItemsLayout ItemSpacing="5" Orientation="Vertical" />
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate>

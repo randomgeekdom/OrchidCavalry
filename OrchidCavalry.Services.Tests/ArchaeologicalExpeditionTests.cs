@@ -74,7 +74,7 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal(6, city.GetControl(sponsor.Id));
             Assert.Equal(85, city.GetControl(ruler.Id));
             Assert.DoesNotContain(game.GetFindables(), x => x.Id == FixedLostLocations.DiamondRoadId);
-            Assert.Equal(2, game.GetFindables().Count);
+            Assert.Equal(3, game.GetFindables().Count);
         }
 
         [Fact]
@@ -110,7 +110,42 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal(7, city.GetControl(sponsor.Id));
             Assert.Equal(84, city.GetControl(ruler.Id));
             Assert.DoesNotContain(game.GetFindables(), x => x.Id == FixedLostLocations.ElefantineStreetsId);
-            Assert.Equal(2, game.GetFindables().Count);
+            Assert.Equal(3, game.GetFindables().Count);
+        }
+
+        [Fact]
+        public void PlagueMountain_HasTheDesignedSetup()
+        {
+            var mountain = FixedLostLocations.Create(FixedLostLocations.PlagueMountainId);
+
+            Assert.Equal("Plague Mountain", mountain.Name);
+            Assert.Equal("How could a mountain be lost?  Well, it's said that an ancient Dwarven God sucked it into the earth.", mountain.Description);
+            Assert.Equal(Skill.Resilience, mountain.FindSkill);
+            Assert.Equal(1, mountain.ReputationBoost);
+            Assert.Equal(1, mountain.ControlBoost);
+        }
+
+        [Fact]
+        public async Task PlagueMountain_CavalrySuccessWithResilience_SponsorGainsOneReputationAndOneControl()
+        {
+            var (game, city, ruler, sponsor) = ArrangeCity();
+            var quest = AddExpedition(game, sponsor, findId: FixedLostLocations.PlagueMountainId);
+            var (first, _) = AssignParty(game, quest);
+            first.UpdateCharacterSkillValue(Skill.Brawn, 0);
+            first.UpdateCharacterSkillValue(Skill.Resilience, 3);
+            // Sense, then Resilience
+            var dice = new FakeDiceRoller(DieResult.Success, DieResult.Success);
+
+            var result = await quest.EvaluateQuestAsync(game, dice);
+
+            Assert.Contains("The expedition has uncovered an ancient landmark: Plague Mountain.", result);
+            Assert.Contains("Discoverer of Plague Mountain", first.Titles);
+            Assert.Single(city.Landmarks, x => x.Id == FixedLostLocations.PlagueMountainId);
+            Assert.Equal(11, sponsor.OrchidCavalryReputation);
+            Assert.Equal(10, ruler.OrchidCavalryReputation);
+            Assert.Equal(2, city.GetControl(sponsor.Id));
+            Assert.Equal(89, city.GetControl(ruler.Id));
+            Assert.DoesNotContain(game.GetFindables(), x => x.Id == FixedLostLocations.PlagueMountainId);
         }
 
         [Fact]
@@ -145,7 +180,7 @@ namespace OrchidCavalry.Services.Tests
             Assert.Equal(10, ruler.OrchidCavalryReputation);
             Assert.Empty(city.Landmarks);
             Assert.DoesNotContain(quest, game.Quests);
-            Assert.Equal(3, game.GetFindables().Count);
+            Assert.Equal(4, game.GetFindables().Count);
         }
 
         [Theory]
@@ -166,17 +201,18 @@ namespace OrchidCavalry.Services.Tests
             Assert.DoesNotContain(quest, game.Quests);
             Assert.Equal(coin, city.Landmarks.Count == 1);
             Assert.Equal(coin ? 6 : 1, city.GetControl(sponsor.Id));
-            Assert.Equal(coin ? 2 : 3, game.GetFindables().Count);
+            Assert.Equal(coin ? 3 : 4, game.GetFindables().Count);
         }
 
         [Fact]
         public void ActiveExpedition_TakesItsFindOutOfTheFindables()
         {
             var (game, _, _, sponsor) = ArrangeCity();
-            Assert.Equal(3, game.GetFindables().Count);
+            Assert.Equal(4, game.GetFindables().Count);
 
             AddExpedition(game, sponsor);
             AddExpedition(game, sponsor, findId: FixedLostLocations.ElefantineStreetsId);
+            AddExpedition(game, sponsor, findId: FixedLostLocations.PlagueMountainId);
             Assert.Single(game.GetFindables(), x => x.Id == FixedArtifacts.ThoughtHatId);
 
             AddExpedition(game, sponsor, findId: FixedArtifacts.ThoughtHatId);
@@ -221,11 +257,23 @@ namespace OrchidCavalry.Services.Tests
         }
 
         [Fact]
-        public void CreateExpedition_CanSeekTheThoughtHat()
+        public void CreateExpedition_CanSeekPlagueMountain()
         {
             var (game, _, _, _) = ArrangeCity();
             var dice = new FakeDiceRoller();
             dice.Numbers.Enqueue(2);
+
+            var quest = CreateQuestService(dice).CreateArchaeologicalExpedition(game)!;
+
+            Assert.Equal(FixedLostLocations.PlagueMountainId, quest.FindId);
+        }
+
+        [Fact]
+        public void CreateExpedition_CanSeekTheThoughtHat()
+        {
+            var (game, _, _, _) = ArrangeCity();
+            var dice = new FakeDiceRoller();
+            dice.Numbers.Enqueue(3);
 
             var quest = CreateQuestService(dice).CreateArchaeologicalExpedition(game)!;
 
